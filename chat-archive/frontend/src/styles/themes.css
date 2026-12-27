@@ -112,6 +112,9 @@
   --bubble-self-ink: #13251a;
   --bubble-self-muted: #2d4c38;
   --bubble-self-link: #0a539c;
+  --bubble-self-warn: #7c4b0b;
+  --bubble-self-safe: #1c5033;
+  --bubble-self-hover: rgb(19 37 26 / 0.06);
   --bubble-self-border: transparent;
   --bubble-self-shadow: 0 1px 2px rgb(19 37 26 / 0.07);
   --bubble-self-divider: rgb(19 37 26 / 0.11);
@@ -120,6 +123,9 @@
   --bubble-self-stt-border: transparent;
   --bubble-tail-display: none;
   --bubble-play-bg: rgb(24 24 27 / 0.08);
+  --reply-bg: #e9e7e0;
+  --reply-hover-bg: #e1dfd6;
+  --reply-ink: #57544d;
   --stt-tag-bg: #f2f0ea;
   --stt-tag-fg: #57534b;
   --stt-tag-border: transparent;
@@ -256,6 +262,9 @@
   --bubble-self-ink: #0f1f38;
   --bubble-self-muted: #334e73;
   --bubble-self-link: #1542ad;
+  --bubble-self-warn: #7c4a07;
+  --bubble-self-safe: #0a5b31;
+  --bubble-self-hover: rgb(15 31 56 / 0.06);
   --bubble-self-border: #cdddf3;
   --bubble-self-shadow: 0 1px 2px rgb(15 31 56 / 0.06);
   --bubble-self-divider: rgb(15 31 56 / 0.1);
@@ -264,6 +273,9 @@
   --bubble-self-stt-border: transparent;
   --bubble-tail-display: block;
   --bubble-play-bg: rgb(17 24 39 / 0.08);
+  --reply-bg: #e8ecf2;
+  --reply-hover-bg: #dfe5ee;
+  --reply-ink: #4b5563;
   --stt-tag-bg: #eef1f5;
   --stt-tag-fg: #4b5563;
   --stt-tag-border: transparent;
@@ -399,6 +411,9 @@
   --bubble-self-ink: #ffffff;
   --bubble-self-muted: #d1d5db;
   --bubble-self-link: #93c5fd;
+  --bubble-self-warn: #fbbf24;
+  --bubble-self-safe: #4ade80;
+  --bubble-self-hover: rgb(255 255 255 / 0.1);
   --bubble-self-border: #1f2937;
   --bubble-self-shadow: 0 2px 6px rgb(15 23 42 / 0.14);
   --bubble-self-divider: rgb(255 255 255 / 0.18);
@@ -407,6 +422,9 @@
   --bubble-self-stt-border: rgb(255 255 255 / 0.14);
   --bubble-tail-display: none;
   --bubble-play-bg: rgb(128 128 128 / 0.22);
+  --reply-bg: #ebebee;
+  --reply-hover-bg: #e2e2e7;
+  --reply-ink: #52525b;
   --stt-tag-bg: #efeff1;
   --stt-tag-fg: #47474f;
   --stt-tag-border: transparent;
@@ -542,6 +560,9 @@
   --bubble-self-ink: #1f1d1a;
   --bubble-self-muted: #554e44;
   --bubble-self-link: #1a4d85;
+  --bubble-self-warn: #6e4810;
+  --bubble-self-safe: #214c35;
+  --bubble-self-hover: rgb(34 31 27 / 0.06);
   --bubble-self-border: transparent;
   --bubble-self-shadow: 0 1px 2px rgb(34 31 27 / 0.05);
   --bubble-self-divider: rgb(34 31 27 / 0.1);
@@ -550,6 +571,9 @@
   --bubble-self-stt-border: transparent;
   --bubble-tail-display: none;
   --bubble-play-bg: rgb(34 31 27 / 0.09);
+  --reply-bg: #eae5dc;
+  --reply-hover-bg: #e2dbd0;
+  --reply-ink: #595248;
   --stt-tag-bg: #efeae1;
   --stt-tag-fg: #595146;
   --stt-tag-border: transparent;
@@ -685,6 +709,9 @@
   --bubble-self-ink: #e5f6ec;
   --bubble-self-muted: #a6cbb7;
   --bubble-self-link: #7cc0ff;
+  --bubble-self-warn: #f5be4f;
+  --bubble-self-safe: #6ee7b7;
+  --bubble-self-hover: rgb(255 255 255 / 0.08);
   --bubble-self-border: #24543f;
   --bubble-self-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   --bubble-self-divider: rgb(255 255 255 / 0.14);
@@ -693,6 +720,9 @@
   --bubble-self-stt-border: rgb(255 255 255 / 0.1);
   --bubble-tail-display: none;
   --bubble-play-bg: rgb(255 255 255 / 0.14);
+  --reply-bg: #181b22;
+  --reply-hover-bg: #202530;
+  --reply-ink: #9ca5b4;
   --stt-tag-bg: #282e3a;
   --stt-tag-fg: #b8c0ce;
   --stt-tag-border: rgb(255 255 255 / 0.08);

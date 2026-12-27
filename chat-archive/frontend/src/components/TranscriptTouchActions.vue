@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { X } from "@lucide/vue";
+
 defineProps<{ selectable: boolean; self: boolean }>();
 defineEmits<{ copy: []; select: []; close: [] }>();
 </script>
@@ -33,7 +35,11 @@ defineEmits<{ copy: []; select: []; close: [] }>();
       aria-label="关闭消息操作"
       @click="$emit('close')"
     >
-      ×
+      <X
+        :size="16"
+        :stroke-width="1.8"
+        aria-hidden="true"
+      />
     </button>
   </div>
 </template>
@@ -63,5 +69,9 @@ defineEmits<{ copy: []; select: []; close: [] }>();
   cursor: pointer;
 }
 .touch-row-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
-.touch-row-actions .touch-row-actions-close { padding: 7px; }
+.touch-row-actions .touch-row-actions-close {
+  display: inline-grid;
+  place-items: center;
+  padding: 7px;
+}
 </style>

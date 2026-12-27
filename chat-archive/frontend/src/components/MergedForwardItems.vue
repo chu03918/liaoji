@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import MiddleFilename from "@/components/MiddleFilename.vue";
-import { ChevronRight } from "@lucide/vue";
+import AppAction from "@/components/ui/AppAction.vue";
+import { ChevronRight, Play } from "@lucide/vue";
 import { computed } from "vue";
 
 import type { AttachmentSummary, MessageSummary } from "@/api/archiveApi";
@@ -9,6 +10,7 @@ import FileIcon from "@/components/FileIcon.vue";
 import ForwardMediaThumb from "@/components/ForwardMediaThumb.vue";
 import ForwardSticker from "@/components/ForwardSticker.vue";
 import ForwardAvatar from "@/components/ForwardAvatar.vue";
+import VoiceMessagePlayer from "@/components/VoiceMessagePlayer.vue";
 import {
   mergedForwardItemSummary,
   mergedForwardKindLabel,
@@ -33,9 +35,11 @@ const props = withDefaults(
     load?: ((attachmentId: string) => Promise<Blob>) | undefined;
     loadSticker?: ((attachmentId: string) => Promise<Blob>) | undefined;
     resolveAttachment?: ((attachmentId: string) => Promise<AttachmentSummary>) | undefined;
+    /** 离线 HTML 阅读器传入的直链解析器（返回相对路径 `附件/...`），避免在 file:// 上调用 fetch。 */
+    attachmentUrl?: ((attachmentId: string) => string | null) | undefined;
     stickerFetchAvailable?: boolean;
   }>(),
-  { attachments: () => [], load: undefined, loadSticker: undefined, resolveAttachment: undefined, stickerFetchAvailable: false },
+  { attachments: () => [], load: undefined, loadSticker: undefined, resolveAttachment: undefined, attachmentUrl: undefined, stickerFetchAvailable: false },
 );
 
 const emit = defineEmits<{
@@ -59,28 +63,47 @@ interface DisplayItem {
   key: string;
   // The resolved attachment for a media item, only when its bytes are here.
   media: AttachmentSummary | null;
+  mediaUrl: string | null;
   attachment: AttachmentSummary | null;
   fileName: string;
   showAvatar: boolean;
   avatarUrl: string | null;
 }
 
+const resolveItemAttachment = (item: AppCardItem): AttachmentSummary | null => {
+  if (item.attachment_id !== null) {
+    const direct = attachmentsById.value.get(item.attachment_id);
+    if (direct !== undefined) return direct;
+  }
+  const remoteBlobId = item.remote_media?.blob_id ?? null;
+  if (remoteBlobId !== null && remoteBlobId !== "") {
+    return attachmentsById.value.get(remoteBlobId) ?? null;
+  }
+  return null;
+};
+
+const shouldShowAvatar = (item: AppCardItem, previous: AppCardItem | undefined): boolean =>
+  previous === undefined ||
+  item.sender === null ||
+  item.sender !== previous.sender ||
+  item.source_desc !== previous.source_desc ||
+  item.avatar_url !== previous.avatar_url;
+
 const displayItems = computed<DisplayItem[]>(() =>
   props.card.items.map((item, index) => {
-    const attachment =
-      item.attachment_id === null
-        ? null
-        : attachmentsById.value.get(item.attachment_id) ?? null;
+    const attachment = resolveItemAttachment(item);
+    const media = attachment !== null && attachment.content_available ? attachment : null;
+    const rawUrl = media !== null ? props.attachmentUrl?.(media.id) ?? null : null;
+    const mediaUrl = rawUrl !== null && rawUrl.trim() !== "" ? rawUrl : null;
     return {
       item,
       key: `${String(index)}:${item.kind}:${String(item.created_at ?? "none")}`,
-      media: attachment !== null && attachment.content_available ? attachment : null,
+      media,
+      mediaUrl,
       attachment,
       fileName: attachment?.file_name?.trim() || item.file_name?.trim() || item.text?.trim() || "[文件]",
       avatarUrl: safeForwardAvatar(item.avatar_url),
-      showAvatar: index === 0 || item.sender === null || item.sender !== props.card.items[index - 1]?.sender ||
-        item.source_desc !== props.card.items[index - 1]?.source_desc ||
-        item.avatar_url !== props.card.items[index - 1]?.avatar_url,
+      showAvatar: shouldShowAvatar(item, props.card.items[index - 1]),
     };
   }),
 );
@@ -174,17 +197,46 @@ const displayItems = computed<DisplayItem[]>(() =>
             嵌套聊天记录未完整保存
           </p>
         </div>
+        <!-- Remote undecoded .wxgf image/sticker downgraded to file artifact in offline export -->
+        <AppAction
+          v-else-if="(entry.item.kind === 'image' || entry.item.kind === 'sticker') && entry.media !== null && entry.media.kind === 'file' && entry.mediaUrl !== null"
+          class="merged-forward-file is-openable"
+          :href="entry.mediaUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          :download="entry.media.file_name ?? entry.fileName"
+        >
+          <FileIcon :file-name="entry.media.file_name ?? entry.fileName" />
+          <span
+            data-feedback-mask="file-name"
+            class="merged-forward-file-name"
+          >
+            <MiddleFilename :name="entry.media.file_name ?? entry.fileName" />
+          </span>
+          <span class="merged-forward-file-meta">
+            <span v-if="entry.media.size !== null">{{ formatBytes(entry.media.size) }}</span>
+            <span class="merged-forward-file-note">打开或另存</span>
+          </span>
+        </AppAction>
         <!-- An image whose bytes the backfill resolved: a real thumbnail that
            opens the shared MediaViewer, exactly like a bubble image. -->
         <button
-          v-else-if="entry.item.kind === 'image' && load !== undefined && entry.media !== null"
+          v-else-if="entry.item.kind === 'image' && entry.media !== null && (entry.mediaUrl !== null || load !== undefined)"
           class="merged-forward-media-button"
           type="button"
           aria-label="打开图片"
           @click="emit('open-media', entry.media.id)"
         >
+          <img
+            v-if="entry.mediaUrl !== null"
+            class="forward-media-thumb"
+            :src="entry.mediaUrl"
+            alt="图片"
+            loading="lazy"
+          >
           <ForwardMediaThumb
-            :load="load"
+            v-else
+            :load="load!"
             :attachment-id="entry.media.id"
             alt="图片"
           />
@@ -193,10 +245,26 @@ const displayItems = computed<DisplayItem[]>(() =>
             class="merged-forward-variant"
           >仅缩略图</span>
         </button>
+        <!-- Excluded video in offline HTML carrying only a cover still image -->
+        <button
+          v-else-if="entry.item.kind === 'video' && entry.media !== null && entry.media.kind === 'image' && entry.mediaUrl !== null"
+          class="merged-forward-media-button"
+          type="button"
+          aria-label="查看视频封面"
+          @click="emit('open-media', entry.media.id)"
+        >
+          <img
+            class="forward-media-thumb"
+            :src="entry.mediaUrl"
+            alt="视频封面"
+            loading="lazy"
+          >
+          <span class="merged-forward-variant">仅封面（视频未导出）</span>
+        </button>
         <!-- A video whose bytes are here: no cached still to show inline, so a
            play tile that opens the MediaViewer, which plays it. -->
         <button
-          v-else-if="entry.item.kind === 'video' && load !== undefined && entry.media !== null"
+          v-else-if="entry.item.kind === 'video' && entry.media !== null && (entry.mediaUrl !== null || load !== undefined)"
           class="merged-forward-media-button is-video"
           type="button"
           aria-label="播放视频"
@@ -205,10 +273,47 @@ const displayItems = computed<DisplayItem[]>(() =>
           <span
             class="merged-forward-play"
             aria-hidden="true"
-          >▶</span>
+          >
+            <Play
+              :size="14"
+              :stroke-width="1.8"
+              fill="currentColor"
+              aria-hidden="true"
+            />
+          </span>
           <span>视频</span>
         </button>
-        <!-- A file whose bytes are here: opens the shared FilePreviewViewer. -->
+        <div
+          v-else-if="entry.item.kind === 'voice' && entry.media !== null && entry.mediaUrl !== null"
+          class="merged-forward-voice"
+        >
+          <VoiceMessagePlayer
+            :src-url="entry.mediaUrl"
+            :label="entry.fileName"
+            :duration-ms="entry.media.duration_ms"
+          />
+        </div>
+        <!-- A file whose bytes are here: direct download in offline HTML, preview in App. -->
+        <AppAction
+          v-else-if="entry.item.kind === 'file' && entry.media !== null && entry.mediaUrl !== null"
+          class="merged-forward-file is-openable"
+          :href="entry.mediaUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          :download="entry.fileName"
+        >
+          <FileIcon :file-name="entry.fileName" />
+          <span
+            data-feedback-mask="file-name"
+            class="merged-forward-file-name"
+          >
+            <MiddleFilename :name="entry.fileName" />
+          </span>
+          <span class="merged-forward-file-meta">
+            <span v-if="entry.item.file_size !== null">{{ formatBytes(entry.item.file_size) }}</span>
+            <span class="merged-forward-file-note">打开或另存</span>
+          </span>
+        </AppAction>
         <button
           v-else-if="entry.item.kind === 'file' && load !== undefined && entry.media !== null"
           class="merged-forward-file is-openable"
@@ -246,6 +351,24 @@ const displayItems = computed<DisplayItem[]>(() =>
                cannot be. Saying so beats a dead click target. -->
             <span class="merged-forward-file-note">仅归档了文件信息</span>
           </span>
+        </div>
+        <div
+          v-else-if="entry.item.kind === 'sticker' && entry.attachment !== null && entry.mediaUrl !== null"
+          class="forward-sticker"
+        >
+          <button
+            class="merged-forward-media-button is-sticker"
+            type="button"
+            aria-label="打开表情"
+            @click="emit('open-media', entry.attachment.id)"
+          >
+            <img
+              class="forward-sticker-image"
+              :src="entry.mediaUrl"
+              alt="表情"
+              loading="lazy"
+            >
+          </button>
         </div>
         <div
           v-else-if="entry.item.kind === 'sticker' && entry.attachment !== null && (loadSticker !== undefined || load !== undefined)"
@@ -297,3 +420,10 @@ const displayItems = computed<DisplayItem[]>(() =>
     </li>
   </ol>
 </template>
+
+<style scoped>
+.merged-forward-play {
+  display: inline-flex;
+  align-items: center;
+}
+</style>

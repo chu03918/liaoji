@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { ListFilter } from "@lucide/vue";
+import { ListFilter, X } from "@lucide/vue";
 import { computed } from "vue";
 
 import {
@@ -106,7 +106,11 @@ const count = computed(() => filterCount(props.filters));
             :aria-label="`取消筛选 ${chip.label}`"
             @click="emit('remove', chip.dimension, chip.value)"
           >
-            ×
+            <X
+              :size="13"
+              :stroke-width="2"
+              aria-hidden="true"
+            />
           </button>
         </span>
       </template>
@@ -122,3 +126,11 @@ const count = computed(() => filterCount(props.filters));
     </AppAction>
   </div>
 </template>
+
+<style scoped>
+.search-filter-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+</style>

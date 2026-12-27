@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { ArrowLeft, ArrowUpRight, ChevronRight } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, ref, watch, toRef, onBeforeUnmount } from "vue";
 import { ArchiveApiError, type AnalysisOptions } from "@/api/archiveApi";
@@ -305,7 +306,11 @@ watch(workspace.identity, () => {
             type="button"
             @click="changeScope('all')"
           >
-            <span aria-hidden="true">←</span> 返回全部会话
+            <ArrowLeft
+              :size="16"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            /> 返回全部会话
           </AppAction><span>北京时间 · 最后更新：{{ formatRelativeTime(data.updated_at) }}</span>
         </div>
         <AppNotice
@@ -348,7 +353,7 @@ watch(workspace.identity, () => {
                 收起
               </AppAction>
             </div><details>
-              <summary>查看数据表</summary><div class="analysis-table">
+              <summary><span>查看数据表</span><ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary><div class="analysis-table">
                 <table>
                   <thead>
                     <tr>
@@ -436,7 +441,7 @@ watch(workspace.identity, () => {
                   >
                     <span class="analysis-rank-index">{{ String(index + 1).padStart(2, '0') }}</span>
                     <span class="analysis-rank-name"><span data-feedback-mask="conversation-name">{{ row.display_name }}</span> <small v-if="row.is_group">群</small><span class="analysis-track"><span :style="{ width: `${String(row.message_count / (data.conversations[0]?.message_count ?? 1) * 100)}%` }" /></span></span>
-                    <span>{{ format(row.message_count) }} 条 ↗</span>
+                    <span class="analysis-rank-count">{{ format(row.message_count) }} 条 <ArrowUpRight :size="14" :stroke-width="1.8" aria-hidden="true" /></span>
                   </button>
                 </li>
               </ol>
@@ -483,7 +488,7 @@ watch(workspace.identity, () => {
           </section>
         </div>
         <details class="analysis-definition">
-          <summary>口径说明：这些数字怎么算？</summary><p>账号范围：<span data-feedback-mask="account-name">{{ accountName ?? "当前账号" }}</span>。仅统计所选范围内已归档、去重后的消息。不含系统通知，不重复计入合并转发内部消息。所有图表和导出使用同一筛选，日界按北京时间（Asia/Shanghai）计算。统计随导入更新。</p><p>未导入的时期不代表没有聊天。有聊天的日子指至少有一条符合条件的归档消息的日期。活跃会话数不等于联系人总数。发送方向按归档中的账号身份统计。</p>
+          <summary><span>口径说明：这些数字怎么算？</span><ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary><p>账号范围：<span data-feedback-mask="account-name">{{ accountName ?? "当前账号" }}</span>。仅统计所选范围内已归档、去重后的消息。不含系统通知，不重复计入合并转发内部消息。所有图表和导出使用同一筛选，日界按北京时间（Asia/Shanghai）计算。统计随导入更新。</p><p>未导入的时期不代表没有聊天。有聊天的日子指至少有一条符合条件的归档消息的日期。活跃会话数不等于联系人总数。发送方向按归档中的账号身份统计。</p>
         </details>
       </template>
     </section>
@@ -516,6 +521,7 @@ watch(workspace.identity, () => {
 .analysis-rank-index { color: var(--ink-faint); font-size: 12px; }
 .analysis-rank-name { min-width: 0; overflow-wrap: anywhere; }
 .analysis-rank-name small { border: 1px solid var(--rule); border-radius: 3px; padding: 0 4px; color: var(--ink-faint); }
+.analysis-rank-count { display: inline-flex; align-items: center; gap: 4px; }
 .analysis-track { display: block; height: 6px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .analysis-track > span { display: block; height: 100%; background: var(--chart-2); border-radius: 4px; }
 .analysis-type { display: grid; grid-template-columns: 65px 1fr 70px; gap: 12px; align-items: center; margin-top: 16px; font-size: 13px; }
@@ -523,7 +529,7 @@ watch(workspace.identity, () => {
 .analysis-type small { display: block; color: var(--ink-faint); }
 .analysis-type .analysis-track { height: 9px; margin: 0; }
 details { border-top: 1px solid var(--rule); margin-top: 20px; padding-top: 15px; font-size: 12px; }
-summary { cursor: pointer; color: var(--ink-faint); }
+summary { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--ink-faint); }
 .analysis-definition p { margin-top: 12px; line-height: 1.8; color: var(--ink-soft); }
 .analysis-table { overflow: auto; max-height: 240px; margin-top: 12px; }
 table { border-collapse: collapse; width: 100%; }

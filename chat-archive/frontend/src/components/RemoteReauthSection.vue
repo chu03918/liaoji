@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { Fingerprint, Lock } from "@lucide/vue";
+import { Check, ChevronRight, CircleHelp, Fingerprint, Lock } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 
@@ -151,7 +151,11 @@ const lockNow = async (): Promise<void> => {
         <span
           class="app-lock-chevron"
           aria-hidden="true"
-        >›</span>
+        ><ChevronRight
+          :size="16"
+          :stroke-width="1.8"
+          aria-hidden="true"
+        /></span>
       </button>
       <div
         ref="quickUnlockRow"
@@ -187,7 +191,13 @@ const lockNow = async (): Promise<void> => {
               aria-controls="app-lock-help"
               data-testid="remote-reauth-unsupported"
               @click="helpOpen = !helpOpen"
-            >?</button>
+            >
+              <CircleHelp
+                :size="14"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
+            </button>
           </span>
         </div>
         <button
@@ -272,10 +282,12 @@ const lockNow = async (): Promise<void> => {
         :class="{ 'is-ok': notice.ok }"
         :role="notice.ok ? 'status' : 'alert'"
       >
-        <span
+        <Check
           v-if="notice.ok"
+          :size="14"
+          :stroke-width="1.8"
           aria-hidden="true"
-        >✓</span>
+        />
         {{ notice.text }}
       </p>
     </div>

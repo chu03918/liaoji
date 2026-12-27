@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { ChevronRight } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, ref } from "vue";
 import { useRouter } from "vue-router";
 
@@ -193,7 +194,7 @@ const finish = async (): Promise<void> => {
             v-else
             class="server-help"
           >
-            <summary>找不到安装令牌？</summary><p>安装结束时显示的设置链接已包含一次性引导令牌，也可在服务器执行：</p><code>docker compose exec api cat /var/lib/chat-archive/browser-bootstrap-token</code>
+            <summary>找不到安装令牌？<ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary><p>安装结束时显示的设置链接已包含一次性引导令牌，也可在服务器执行：</p><code>docker compose exec api cat /var/lib/chat-archive/browser-bootstrap-token</code>
           </details>
           <form
             class="auth-form"

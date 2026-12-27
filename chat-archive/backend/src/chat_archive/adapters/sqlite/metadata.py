@@ -853,22 +853,26 @@ class SQLiteMetadataStore:
         )
 
     def _reconcile_merged_favorites(self) -> None:
-        """Self-heal favorites stranded under already-merged loser accounts or conversations."""
+        """Self-heal favorites stranded under merged accounts/conversations or duplicated across devices."""
         with closing(self._connect()) as connection:
             if not has_unreconciled_merged_favorites(connection):
                 return
         with self._writer_lock, closing(self._connect()) as connection:
             connection.execute("BEGIN IMMEDIATE")
             try:
-                moved_favorites, rewritten_conversations = reconcile_merged_favorites_tx(connection)
+                moved_favorites, rewritten_conversations, deduplicated_favorites = (
+                    reconcile_merged_favorites_tx(connection)
+                )
                 connection.commit()
             except Exception:
                 connection.rollback()
                 raise
-        if moved_favorites or rewritten_conversations:
+        if moved_favorites or rewritten_conversations or deduplicated_favorites:
             _logger.info(
-                "reconciled merged favorites on startup: moved_favorites=%d rewritten_conversations=%d",
+                "reconciled merged favorites on startup: moved_favorites=%d "
+                "deduplicated_favorites=%d rewritten_conversations=%d",
                 moved_favorites,
+                deduplicated_favorites,
                 rewritten_conversations,
             )
 

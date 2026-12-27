@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { Search, X } from "@lucide/vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
 import AvatarBadge from "@/components/AvatarBadge.vue";
@@ -159,10 +160,12 @@ const rest = computed(() => props.selectionLayout === "inline" ? props.entries
     @pointerdown="keepSearchFocus"
   >
     <div class="search-directory-search">
-      <span
+      <Search
         class="search-directory-search-icon"
+        :size="16"
+        :stroke-width="1.8"
         aria-hidden="true"
-      >⌕</span>
+      />
       <input
         ref="inputElement"
         :value="draft"
@@ -188,7 +191,11 @@ const rest = computed(() => props.selectionLayout === "inline" ? props.entries
         :disabled="disabled"
         @click="draft = ''; requestSearch(); inputElement?.focus()"
       >
-        ×
+        <X
+          :size="16"
+          :stroke-width="1.8"
+          aria-hidden="true"
+        />
       </AppAction>
       <AppAction
         v-if="focused"
@@ -341,8 +348,8 @@ const rest = computed(() => props.selectionLayout === "inline" ? props.entries
   .search-directory-search input { min-height: 48px; }
 }
 .search-directory-search input::-webkit-search-cancel-button,.search-directory-search input::-webkit-search-decoration { appearance: none; -webkit-appearance: none; }
-.search-directory-search-icon { color: var(--ink-faint); font-size: 22px; }
+.search-directory-search-icon { flex: none; color: var(--ink-faint); }
 .search-directory-clear,.search-directory-done { flex: none; padding: 0 8px; }
-.search-directory-clear { color: var(--ink-faint); font-size: 22px; }
+.search-directory-clear { display: inline-grid; place-items: center; color: var(--ink-faint); }
 .search-directory-item:disabled { cursor: default; }
 </style>

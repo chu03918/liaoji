@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { Check, Fingerprint } from "@lucide/vue";
+import { AlertCircle, Check, Fingerprint } from "@lucide/vue";
 import { computed, ref } from "vue";
 
 import { useArchiveApi } from "@/api/injection";
@@ -300,7 +300,13 @@ const finish = (): void => {
           <span
             class="app-lock-badge is-error"
             aria-hidden="true"
-          >!</span>
+          >
+            <AlertCircle
+              :size="34"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+          </span>
           <strong>{{ errorTitle }}</strong>
         </div>
         <div class="app-lock-actions">

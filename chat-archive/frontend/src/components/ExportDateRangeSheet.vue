@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "@lucide/vue";
 import { computed, ref, toRef, watch, nextTick } from "vue";
 import { Calendar, type CalendarInstance } from "vant/es/calendar";
 import { DatePicker } from "vant/es/date-picker";
@@ -7,7 +8,6 @@ import { useModalFocus } from "@/composables/useModalFocus";
 import AppAction from "@/components/ui/AppAction.vue";
 import { formatDateInput as dateInput, parseDateInput } from "@/utils/time";
 import "vant/es/style/base.css";
-import "vant/es/icon/index.css";
 import "vant/es/loading/index.css";
 import "vant/es/button/index.css";
 import "vant/es/picker/index.css";
@@ -107,7 +107,11 @@ const confirmSelection = (): void => {
           aria-label="关闭日期选择"
           @click="emit('close')"
         >
-          ×
+          <X
+            :size="18"
+            :stroke-width="1.8"
+            aria-hidden="true"
+          />
         </button>
       </header>
       <div class="export-calendar-range">
@@ -189,7 +193,11 @@ const confirmSelection = (): void => {
               aria-label="上一月"
               :disabled="disabled"
             >
-              ‹
+              <ChevronLeft
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
           </template>
           <template #next-month="{ disabled }">
@@ -198,7 +206,11 @@ const confirmSelection = (): void => {
               aria-label="下一月"
               :disabled="disabled"
             >
-              ›
+              <ChevronRight
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
           </template>
           <template #prev-year="{ disabled }">
@@ -207,7 +219,11 @@ const confirmSelection = (): void => {
               aria-label="上一年"
               :disabled="disabled"
             >
-              «
+              <ChevronsLeft
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
           </template>
           <template #next-year="{ disabled }">
@@ -216,7 +232,11 @@ const confirmSelection = (): void => {
               aria-label="下一年"
               :disabled="disabled"
             >
-              »
+              <ChevronsRight
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
           </template>
         </Calendar>
@@ -272,8 +292,8 @@ const confirmSelection = (): void => {
 .export-date-calendar .van-calendar__header-subtitle,
 .export-date-calendar .van-calendar__header-action,
 .export-date-calendar .van-popup__close-icon { min-width: 44px; min-height: 44px; }
-.export-date-calendar .van-calendar__header-action button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 22px; }
-.export-date-calendar .van-icon-cross::before { content: "×"; font-family: var(--font-body); }
+.export-date-calendar .van-calendar__header-action button { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; }
+.export-calendar-sheet .export-icon-button { display: inline-grid; place-items: center; }
 .export-date-calendar .van-calendar__header { box-shadow: none; border-bottom: 1px solid var(--rule); }
 .export-calendar-sheet { height: min(650px,85dvh); }
 .export-calendar-range { padding: 8px 16px; border-bottom: 1px solid var(--rule); }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { Check, Fingerprint, Lock } from "@lucide/vue";
+import { AlertCircle, Check, Fingerprint, Lock } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
@@ -329,7 +329,12 @@ const signOut = async (): Promise<void> => {
             class="app-unlock-error"
             role="alert"
           >
-            <span aria-hidden="true">!</span>{{ shownError }}
+            <AlertCircle
+              :size="15"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+            <span>{{ shownError }}</span>
           </p>
 
           <AppAction

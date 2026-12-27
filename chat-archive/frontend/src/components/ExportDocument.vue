@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-import ExportRecordBlock from "@/components/ExportRecordBlock.vue";
 import MessageTypeRenderer from "@/components/MessageTypeRenderer.vue";
+import type { InlineRecordMode } from "@/components/MergedForwardCard.vue";
 import type { MediaRequestOptions } from "@/lib/mediaRequests";
 import {
   buildTranscriptRows,
@@ -36,9 +36,9 @@ const props = withDefaults(
      */
     loadAttachment: (attachmentId: string, options?: MediaRequestOptions) => Promise<Blob>;
     loadThumbnail?: ((attachmentId: string, options?: MediaRequestOptions) => Promise<Blob>) | undefined;
-    /** 嵌套的聊天记录卡片是否摊开：HTML 收着，PDF / 图片摊开。 */
+    /** 嵌套的聊天记录卡片是否摊开：HTML 在卡片内可折叠，PDF / 图片在卡片内就地摊开。 */
     expandRecords?: boolean;
-    /** 静态多选导出时在气泡下方附带可折叠明细；应用内实时预览由弹窗查看，不再重复附带。 */
+    /** 静态多选导出时由合并转发卡片本体就地折叠或展开；应用内实时预览由弹窗查看。 */
     inlineRecords?: boolean;
     highlightedId?: string | null;
     eagerMedia?: boolean;
@@ -56,6 +56,10 @@ const messagesById = computed(
   () => new Map(props.messages.map((message) => [message.id, message])),
 );
 const memberName = computed(() => senderNameLookup(props.messages));
+const inlineRecordMode = computed<InlineRecordMode>(() => {
+  if (!props.inlineRecords) return "none";
+  return props.expandRecords ? "expanded" : "collapsible";
+});
 
 /**
  * 引用的原消息**没被选中**时也照样画出引用条。
@@ -65,9 +69,6 @@ const memberName = computed(() => senderNameLookup(props.messages));
  */
 const replyPreview = (replyToId: string | null): ReturnType<typeof replyPreviewFor> =>
   replyPreviewFor(replyToId, messagesById.value);
-
-const recordCard = (message: RenderMessage): NonNullable<RenderMessage["app_card"]> | null =>
-  message.app_card?.kind === "merged_forward" ? message.app_card : null;
 </script>
 
 <template>
@@ -95,15 +96,9 @@ const recordCard = (message: RenderMessage): NonNullable<RenderMessage["app_card
         :sticker-fetch-available="false"
         :member-name="memberName"
         :eager-media="eagerMedia"
+        :inline-record-mode="inlineRecordMode"
         @open-record="emit('open-record', $event)"
         @jump-to-reply="emit('jump-to-reply', $event)"
-      />
-      <!-- 静态导出（多选 HTML / 长图）里点不开卡片，所以将明细附在下面；
-           应用内导出预览已接入弹窗查看，传 inlineRecords=false 避免重复展示。 -->
-      <ExportRecordBlock
-        v-if="inlineRecords && recordCard(row.message) !== null"
-        :card="recordCard(row.message)!"
-        :expanded="expandRecords"
       />
     </div>
   </div>

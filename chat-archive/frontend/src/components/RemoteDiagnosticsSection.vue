@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, ChevronRight } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { piniaSymbol } from "pinia";
 import { computed, inject, onBeforeUnmount, ref } from "vue";
@@ -270,7 +271,13 @@ const refreshSummary = (): void => {
             data-feedback-action="复制脱敏诊断摘要"
             @click="copyDiagnosticSummary"
           >
-            {{ copyState === "copied" ? "已复制诊断摘要 ✓" : "复制脱敏诊断摘要" }}
+            <Check
+              v-if="copyState === 'copied'"
+              :size="15"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+            {{ copyState === "copied" ? "已复制诊断摘要" : "复制脱敏诊断摘要" }}
           </AppAction>
           <AppAction
             variant="quiet"
@@ -303,10 +310,12 @@ const refreshSummary = (): void => {
           <span class="settings-row-main settings-row-title">
             查看脱敏诊断摘要（diag.v1）
           </span>
-          <span
-            class="settings-row-chevron"
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </summary>
         <div class="settings-row-extra">
           <pre

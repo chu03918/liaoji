@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
-import { Trash2 } from "@lucide/vue";
+import { Trash2, X } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 
 import type { SearchHit, SearchIndexStatus } from "@/api/archiveApi";
@@ -283,7 +283,7 @@ const onScroll = (event: Event): void => {
           aria-label="清空搜索"
           @click="clearFilter"
         >
-          ×
+          <X :size="16" :stroke-width="1.8" aria-hidden="true" />
         </button>
       </div>
     </div>

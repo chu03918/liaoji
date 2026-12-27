@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { Settings } from "@lucide/vue";
+import { ChevronRight, Settings, X } from "@lucide/vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
@@ -253,7 +253,7 @@ const goToUpdates = (): void => {
           aria-label="关闭更新提示"
           @click="closeBubble"
         >
-          ×
+          <X :size="14" :stroke-width="1.8" aria-hidden="true" />
         </button>
       </div>
       <div class="update-entry-bubble-foot">
@@ -264,7 +264,8 @@ const goToUpdates = (): void => {
           :to="`${to}#updates`"
           @click="closeBubble"
         >
-          去更新 ›
+          去更新
+          <ChevronRight :size="14" :stroke-width="1.8" aria-hidden="true" />
         </AppAction>
       </div>
     </aside>

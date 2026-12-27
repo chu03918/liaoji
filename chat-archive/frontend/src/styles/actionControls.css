@@ -66,6 +66,17 @@
   text-underline-offset: .22em;
 }
 
+.app-action.app-action--inline:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: baseline;
+}
+
+.app-action.app-action--inline > svg {
+  flex: none;
+}
+
 .app-action.app-action--inline:hover {
   background: transparent;
   text-decoration: underline;
@@ -94,6 +105,9 @@ details > summary:focus-visible {
 
 /* Existing row/menu disclosures retain their layout; unstyled help gets feedback. */
 :where(details > summary) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
   padding: 10px 12px;
   border-radius: var(--radius-btn);
@@ -102,15 +116,13 @@ details > summary:focus-visible {
   list-style: none;
 }
 :where(details > summary)::-webkit-details-marker { display: none; }
-:where(details > summary)::after { content: "›"; display: inline-block; margin-inline-start: 10px; }
-:where(details[open] > summary)::after { rotate: 90deg; }
+:where(details > summary) .disclosure-chevron { flex: none; transition: transform 160ms ease; }
+:where(details[open] > summary) .disclosure-chevron { transform: rotate(90deg); }
 :where(details > summary:hover) { background: var(--surface-sunken); color: var(--ink-strong); }
-/* These disclosures already own their icons. */
-:where(.settings-row, .shares-help > summary, .share-card-more > summary, .share-card-details > summary)::after { content: none; }
 
 @media (pointer: coarse) {
   .app-action:not(.app-action--inline), .text-action { min-height: 48px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .app-action, .text-action { transition: none; }
+  .app-action, .text-action, :where(details > summary) .disclosure-chevron { transition: none; }
 }

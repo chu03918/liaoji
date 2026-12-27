@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { X } from "@lucide/vue";
 import { onBeforeUnmount, ref, toRef, watch } from "vue";
 
 import EmoticonText from "@/components/EmoticonText.vue";
@@ -107,7 +108,7 @@ onBeforeUnmount(() => {
               aria-label="关闭文字阅读器"
               @click="close"
             >
-              ×
+              <X :size="18" :stroke-width="1.8" aria-hidden="true" />
             </button>
           </div>
         </header>

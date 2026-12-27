@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronRight } from "@lucide/vue";
 import {
   mergedForwardItemSummary,
   mergedForwardTitle,
@@ -36,8 +37,17 @@ const title = (): string => mergedForwardTitle(props.card);
     :open="expanded"
     :style="{ marginLeft: `${depth * 10}px` }"
   >
-    <summary data-feedback-mask="message-body">
-      {{ title() }} · {{ card.item_total }} 条
+    <summary
+      class="export-record-summary"
+      data-feedback-mask="message-body"
+    >
+      <span>{{ title() }} · {{ card.item_total }} 条</span>
+      <ChevronRight
+        class="disclosure-chevron"
+        :size="14"
+        :stroke-width="1.8"
+        aria-hidden="true"
+      />
     </summary>
     <div class="export-record-items">
       <template
@@ -86,3 +96,11 @@ const title = (): string => mergedForwardTitle(props.card);
     </div>
   </details>
 </template>
+
+<style scoped>
+.export-record-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+</style>

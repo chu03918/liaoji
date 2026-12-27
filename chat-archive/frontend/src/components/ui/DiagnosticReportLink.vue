@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChevronRight } from "@lucide/vue";
 import { piniaSymbol } from "pinia";
 import { computed, inject, ref } from "vue";
 import { routerKey } from "vue-router";
@@ -66,7 +67,12 @@ const handleClick = async (): Promise<void> => {
     :disabled="busy"
     @click="handleClick"
   >
-    <template v-if="compact">反馈 ›</template>
-    <template v-else>排查并反馈 ›</template>
+    <template v-if="compact">反馈</template>
+    <template v-else>排查并反馈</template>
+    <ChevronRight
+      :size="14"
+      :stroke-width="1.8"
+      aria-hidden="true"
+    />
   </button>
 </template>

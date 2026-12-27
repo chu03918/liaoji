@@ -3,6 +3,7 @@ import AppAction from "@/components/ui/AppAction.vue";
 import AppSelect from "@/components/ui/AppSelect.vue";
 import ButtonProgress from "@/components/ui/ButtonProgress.vue";
 import UnsavedChangesDialog from "@/components/UnsavedChangesDialog.vue";
+import { AlertCircle, Check, ChevronRight, Circle, CircleHelp, Ellipsis, TriangleAlert } from "@lucide/vue";
 import { useUnsavedChanges } from "@/composables/useUnsavedChanges";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
@@ -531,12 +532,12 @@ const headline = computed<{ tone: HeadlineTone; text: string; detail: string | n
   }
 });
 
-const HEADLINE_ICONS: Readonly<Record<HeadlineTone, string>> = {
-  ok: "✓",
-  warn: "!",
-  run: "…",
-  danger: "!",
-};
+const HEADLINE_ICONS = {
+  ok: Check,
+  warn: TriangleAlert,
+  run: Ellipsis,
+  danger: AlertCircle,
+} as const;
 
 const lastSuccessDetail = computed(() => {
   const run = timeline.value.lastSuccess;
@@ -576,20 +577,20 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
     // 问不到 ≠ 没有规则。把权限事实报成配置缺口，会让人去修一个不存在的问题。
     return {
       tone: "unknown",
-      text: "? 读不到生命周期配置",
+      text: "读不到生命周期配置",
       tip: "这把密钥没有读取生命周期配置的权限，所以查不出有没有过期规则——这本身不是错误。",
     };
   }
   if (result.lifecycle_prefixes.length === 0) {
     return {
       tone: "warn",
-      text: "○ 这个桶上没有过期规则",
+      text: "这个桶上没有过期规则",
       tip: "选择交给存储桶过期的话，旧备份会一直堆积，直到把桶撑满。",
     };
   }
   return {
     tone: "ok",
-    text: `✓ 已检测到过期规则：${result.lifecycle_prefixes.join("、")}`,
+    text: `已检测到过期规则：${result.lifecycle_prefixes.join("、")}`,
     tip: null,
   };
 });
@@ -751,7 +752,14 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
               <span
                 class="backup-headline-icon"
                 aria-hidden="true"
-              >{{ HEADLINE_ICONS[headline.tone] }}</span>
+              >
+                <component
+                  :is="HEADLINE_ICONS[headline.tone]"
+                  :size="14"
+                  :stroke-width="2"
+                  aria-hidden="true"
+                />
+              </span>
               <strong data-testid="backup-last-status">{{ headline.text }}</strong>
               <span
                 v-if="timeline.nextAt !== null"
@@ -810,7 +818,19 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
                   class="backup-fact-sub"
                   :class="runs.backup_lifecycle_covered ? 'is-ok' : 'is-warn'"
                 >
-                  <span aria-hidden="true">{{ runs.backup_lifecycle_covered ? "✓ " : "! " }}</span><span data-testid="backup-lifecycle">{{ runs.backup_lifecycle_covered ? "已检测到，覆盖备份前缀" : "没有检测到" }}</span>
+                  <Check
+                    v-if="runs.backup_lifecycle_covered"
+                    :size="13"
+                    :stroke-width="2"
+                    aria-hidden="true"
+                  />
+                  <AlertCircle
+                    v-else
+                    :size="13"
+                    :stroke-width="2"
+                    aria-hidden="true"
+                  />
+                  <span data-testid="backup-lifecycle">{{ runs.backup_lifecycle_covered ? "已检测到，覆盖备份前缀" : "没有检测到" }}</span>
                 </dd>
               </div>
             </dl>
@@ -1140,13 +1160,38 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
           class="settings-chips is-wide"
           data-testid="backup-verification"
         >
-          <span class="settings-chip">✓ 连接正常</span>
+          <span class="settings-chip">
+            <Check
+              :size="13"
+              :stroke-width="2"
+              aria-hidden="true"
+            />
+            连接正常
+          </span>
           <span class="settings-chip">这把密钥{{ verification.can_delete ? "可以" : "不能" }}删除对象</span>
           <span
             v-if="lifecycleCheck !== null"
             class="settings-chip"
             :class="`is-${lifecycleCheck.tone}`"
           >
+            <Check
+              v-if="lifecycleCheck.tone === 'ok'"
+              :size="13"
+              :stroke-width="2"
+              aria-hidden="true"
+            />
+            <Circle
+              v-else-if="lifecycleCheck.tone === 'warn'"
+              :size="12"
+              :stroke-width="2"
+              aria-hidden="true"
+            />
+            <CircleHelp
+              v-else
+              :size="13"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
             {{ lifecycleCheck.text }}
             <SettingsTip
               v-if="lifecycleCheck.tip !== null"
@@ -1168,7 +1213,7 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
           v-if="browser && configured"
           class="is-wide"
         >
-          <summary>停用备份</summary>
+          <summary>停用备份<ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary>
           <p class="settings-muted">
             停用会移除服务器保存的目标与凭据；云端备份和记录仍保留。再次开启需重新填写。
           </p>
@@ -1306,6 +1351,9 @@ const lifecycleCheck = computed<{ tone: "ok" | "warn" | "unknown"; text: string;
 }
 
 .backup-facts .backup-fact-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 2px;
   color: var(--ink-soft);
   font-size: 12px;

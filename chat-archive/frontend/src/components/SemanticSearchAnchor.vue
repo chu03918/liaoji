@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowDown } from "@lucide/vue";
 import type { semanticAnchorMeta } from "@/lib/semanticSearchMerge";
 
 defineProps<{ meta: ReturnType<typeof semanticAnchorMeta> }>();
@@ -16,6 +17,11 @@ defineEmits<{ jump: [] }>();
       @click="$emit('jump')"
     >
       <span>{{ meta.text }}</span>
+      <ArrowDown
+        :size="14"
+        :stroke-width="1.8"
+        aria-hidden="true"
+      />
     </button>
     <div v-else role="status" class="semantic-anchor-pill is-static" data-testid="semantic-anchor-pill">
       <span>{{ meta.text }}</span>

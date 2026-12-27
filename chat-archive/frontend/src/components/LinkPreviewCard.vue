@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LayoutGrid, Link2, SquarePlay } from "@lucide/vue";
+import { LayoutGrid, Link2, Play, SquarePlay } from "@lucide/vue";
 import { computed, ref, watch } from "vue";
 
 import type { MessageSummary } from "@/api/archiveApi";
@@ -118,7 +118,15 @@ const duration = computed(() => {
         v-if="safeUrl !== null"
         class="channel-play"
         aria-hidden="true"
-      >▶</span>
+      >
+        <Play
+          class="channel-play-glyph"
+          :size="20"
+          :stroke-width="1.8"
+          fill="currentColor"
+          aria-hidden="true"
+        />
+      </span>
       <span
         v-if="duration !== null"
         class="channel-duration"
@@ -186,5 +194,6 @@ const duration = computed(() => {
 .channel-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .channel-duration { font-size: 12px; margin-left: auto; }
 .channel-cover-frame .channel-duration { position: absolute; right: 9px; bottom: 9px; background: #343a37; color: white; padding: 0 6px; border-radius: 4px; }
-.channel-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; font-size: 25px; border: 1px solid white; border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; background: #0004; }
+.channel-play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: white; border: 1px solid white; border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; background: #0004; }
+.channel-play-glyph { transform: translateX(1px); }
 </style>

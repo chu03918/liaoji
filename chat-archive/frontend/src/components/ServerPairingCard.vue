@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Check, ChevronRight, Plus, X } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
@@ -129,7 +130,8 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
         type="button"
         @click="issue"
       >
-        ＋ 连接电脑
+        <Plus :size="16" :stroke-width="1.8" aria-hidden="true" />
+        连接电脑
       </AppAction>
       <button
         v-else
@@ -138,7 +140,7 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
         aria-label="关闭电脑连接"
         @click="close"
       >
-        ×
+        <X :size="18" :stroke-width="1.8" aria-hidden="true" />
       </button>
     </header>
     <template v-if="paired">
@@ -146,7 +148,8 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
         class="pair-joined"
         role="status"
       >
-        ✓ <span data-feedback-mask="device-info">{{ connectedDeviceName }}</span>已接入
+        <Check :size="16" :stroke-width="1.8" aria-hidden="true" />
+        <span data-feedback-mask="device-info">{{ connectedDeviceName }}</span>已接入
       </p>
       <AppAction
         class="button"
@@ -212,7 +215,8 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
             :disabled="copying"
             @click="copy"
           >
-            {{ copied ? '已复制 ✓' : '复制配对信息' }}
+            <Check v-if="copied" :size="15" :stroke-width="1.8" aria-hidden="true" />
+            {{ copied ? '已复制' : '复制配对信息' }}
           </AppAction>
         </div>
         <template v-if="!expired">
@@ -235,7 +239,7 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
             :open="copyFailed"
             class="pair-manual"
           >
-            <summary>手动复制</summary>
+            <summary>手动复制<ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary>
             <textarea
               :value="link"
               readonly
@@ -292,11 +296,12 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
   color: var(--on-accent);
 }
 .pair-close {
+  display: inline-grid;
+  place-items: center;
   min-height: 44px;
   width: 44px;
   border: 0;
   background: none;
-  font-size: 24px;
   color: var(--ink-soft);
   cursor: pointer;
 }
@@ -395,6 +400,9 @@ const selectInformation = (event: FocusEvent): void => (event.target as HTMLText
   margin-top: 12px;
 }
 .pair-joined {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 14px;
   border-radius: 14px;
   background: var(--safe-bg);

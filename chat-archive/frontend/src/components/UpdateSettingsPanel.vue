@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LoaderCircle, RefreshCw, Zap } from "@lucide/vue";
+import { ArrowRight, ChevronRight, LoaderCircle, RefreshCw, Zap } from "@lucide/vue";
 import AppAction from "@/components/ui/AppAction.vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, ref, watch } from "vue";
@@ -430,10 +430,12 @@ const rowStacked = computed(
             <span class="update-version-flow">
               <span>聊册 <span data-testid="current-version">{{ status.current_version }}</span></span>
               <template v-if="targetVersion !== null && !restarting">
-                <span
+                <ArrowRight
                   class="update-version-arrow"
+                  :size="14"
+                  :stroke-width="1.8"
                   aria-hidden="true"
-                >→</span>
+                />
                 <span
                   class="update-version-target"
                   :class="{
@@ -723,7 +725,13 @@ const rowStacked = computed(
         class="update-rollback-details"
       >
         <summary class="settings-row">
-          回到上一版本
+          <span class="settings-row-main">回到上一版本</span>
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
+            aria-hidden="true"
+          />
         </summary>
         <div class="settings-row-extra">
           <p
@@ -948,22 +956,6 @@ const rowStacked = computed(
 
 .update-rollback-details > summary::-webkit-details-marker {
   display: none;
-}
-
-.update-rollback-details > summary::after {
-  content: "";
-  width: 7px;
-  height: 7px;
-  flex: none;
-  margin-left: auto;
-  margin-right: 3px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(-45deg);
-}
-
-.update-rollback-details[open] > summary::after {
-  transform: rotate(45deg);
 }
 
 .update-rollback-details > summary:hover {

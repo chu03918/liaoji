@@ -161,3 +161,43 @@ def thumbnail_blob_id(attachment_blob_id: str) -> str:
     just one hash further down.
     """
     return _stable_hash(f"blob-thumb||{attachment_blob_id}")
+
+
+CANONICAL_REMOTE_FAVORITE_ID_PREFIX = "fav_r_"
+
+
+def is_canonical_remote_favorite_id(favorite_id: str) -> bool:
+    """Whether ``favorite_id`` was derived from a cross-device canonical key (PSU-2.343)."""
+    if not favorite_id.startswith(CANONICAL_REMOTE_FAVORITE_ID_PREFIX):
+        return False
+    suffix = favorite_id[len(CANONICAL_REMOTE_FAVORITE_ID_PREFIX) :]
+    return len(suffix) == 24 and all(ch in "0123456789abcdef" for ch in suffix)
+
+
+def remote_favorite_id(
+    *,
+    provider: str,
+    account_key: str,
+    source_server_id: int,
+) -> str:
+    """Return a deterministic, cross-device remote favorite identity (PSU-2.343).
+
+    Local ``fav_<sha256(local_account_id:local_id)>`` embeds both the machine-local
+    ``source_accounts.id`` and WeChat's local SQLite ``local_id``, causing two
+    devices syncing the same WeChat account to mint completely distinct IDs.
+    Salting WeChat's server-assigned ``fav_db_item.server_id`` by the account's
+    cross-device ``account_key`` (bare wxid) yields the exact same opaque ID on
+    every machine while keeping IDs non-correlatable across different accounts.
+    """
+    if source_server_id <= 0:
+        raise ValueError("source_server_id must be a positive integer")
+    digest = _stable_hash(
+        f"favorite||{provider}||{account_key}||svr:{int(source_server_id)}"
+    )[:24]
+    return f"{CANONICAL_REMOTE_FAVORITE_ID_PREFIX}{digest}"
+
+
+def remote_favorite_attachment_id(*, favorite_id: str, ordinal: int) -> str:
+    """Return a deterministic attachment ID derived from a remote ``favorite_id`` and ordinal."""
+    digest = _stable_hash(f"{favorite_id}:{int(ordinal)}")[:20]
+    return f"favatt_{digest}"

@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { Pause, Play } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 
 import { formatVoiceDuration } from "@/lib/recordPreview";
 
 const props = defineProps<{
-  loadAudio: () => Promise<Blob>;
+  loadAudio?: (() => Promise<Blob>) | undefined;
+  /** 离线 HTML 阅读器传入的相对音频 URL（`附件/...`），直接由原生 `<audio>` 播放。 */
+  srcUrl?: string | null | undefined;
   label: string;
   durationMs?: number | null | undefined;
 }>();
 
 const audioRef = ref<HTMLAudioElement | null>(null);
 const sourceUrl = ref<string | null>(null);
+const effectiveSrc = computed(() => {
+  const direct = props.srcUrl?.trim() ?? "";
+  return direct !== "" ? direct : sourceUrl.value;
+});
 const loading = ref(false);
 const playing = ref(false);
 const duration = ref<number | null>(
@@ -27,7 +34,8 @@ const actionLabel = computed(() => {
 });
 
 const ensureSource = async (): Promise<void> => {
-  if (sourceUrl.value !== null) return;
+  if (effectiveSrc.value !== null) return;
+  if (props.loadAudio === undefined) throw new Error("语音加载器不可用");
   const blob = await props.loadAudio();
   sourceUrl.value = URL.createObjectURL(blob);
   await nextTick();
@@ -100,7 +108,23 @@ onBeforeUnmount(() => {
         v-else
         class="voice-play-icon"
         aria-hidden="true"
-      >{{ playing ? "Ⅱ" : "▶" }}</span>
+      >
+        <Pause
+          v-if="playing"
+          :size="14"
+          :stroke-width="1.8"
+          fill="currentColor"
+          aria-hidden="true"
+        />
+        <Play
+          v-else
+          class="voice-play-glyph"
+          :size="14"
+          :stroke-width="1.8"
+          fill="currentColor"
+          aria-hidden="true"
+        />
+      </span>
       <span
         class="voice-wave"
         aria-hidden="true"
@@ -115,8 +139,8 @@ onBeforeUnmount(() => {
     <audio
       ref="audioRef"
       class="voice-native"
-      :src="sourceUrl ?? undefined"
-      preload="metadata"
+      :src="effectiveSrc ?? undefined"
+      :preload="props.srcUrl ? 'none' : 'metadata'"
       playsinline
       tabindex="-1"
       aria-hidden="true"
@@ -136,3 +160,9 @@ onBeforeUnmount(() => {
     </p>
   </div>
 </template>
+
+<style scoped>
+.voice-play-glyph {
+  transform: translateX(1px);
+}
+</style>

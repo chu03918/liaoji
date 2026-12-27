@@ -128,6 +128,8 @@ def _degraded_features_for(remote_model: int, local_model: int) -> tuple[str, ..
         missing.append("微信收藏跨端同步")
     if remote_model < 20 <= local_model:
         missing.append("微信原生标签跨端同步")
+    if remote_model < 21 <= local_model:
+        missing.append("多设备收藏去重与规范标识")
     return tuple(missing)
 
 

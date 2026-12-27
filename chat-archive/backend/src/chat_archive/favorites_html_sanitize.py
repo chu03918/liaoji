@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import html
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import parse_qsl, urlparse, urlsplit
@@ -107,6 +107,9 @@ _SAFE_FAVORITE_IMG_PATH_RE = re.compile(
     r"^/api/v1/favorites/[A-Za-z0-9._-]+/attachments/[A-Za-z0-9._-]+$"
 )
 _SAFE_FAVORITE_ACCOUNT_ID_RE = re.compile(r"^[A-Za-z0-9._:@-]+$")
+_FAVORITE_IMG_SRC_ATTR_RE = re.compile(
+    r'src="(/api/v1/favorites/([A-Za-z0-9._-]+)/attachments/([A-Za-z0-9._-]+)(?:\?[^"]*)?)"'
+)
 
 
 @dataclass(frozen=True)
@@ -282,9 +285,46 @@ def sanitize_favorite_html(
     return parser.finalize()
 
 
+def rewrite_favorite_note_html_refs(
+    note_html: str | None,
+    *,
+    target_favorite_id: str,
+    attachment_id_map: Mapping[str, str],
+) -> str | None:
+    """Rewrite inline ``/api/v1/favorites/.../attachments/...`` URLs after canonicalization/merge.
+
+    Strips machine-local ``account_id`` query parameters (preserving ``variant=thumbnail`` if
+    present) and maps each attachment ID through ``attachment_id_map`` so remote
+    ``FavoriteDetailPane`` continues matching inline note images to ``detail.attachments[].id``.
+    """
+    if note_html is None or not note_html:
+        return note_html
+
+    def _replace(match: re.Match[str]) -> str:
+        raw_url = html.unescape(match.group(1))
+        old_att_id = match.group(3)
+        new_att_id = attachment_id_map.get(old_att_id, old_att_id)
+        parsed = urlsplit(raw_url)
+        suffix = ""
+        if parsed.query:
+            try:
+                pairs = parse_qsl(parsed.query, keep_blank_values=True, strict_parsing=True)
+            except ValueError:
+                pairs = []
+            if any(k == "variant" and v == "thumbnail" for k, v in pairs):
+                suffix = "?variant=thumbnail"
+        rewritten = (
+            f"/api/v1/favorites/{target_favorite_id}/attachments/{new_att_id}{suffix}"
+        )
+        return f'src="{html.escape(rewritten, quote=True)}"'
+
+    return _FAVORITE_IMG_SRC_ATTR_RE.sub(_replace, note_html)
+
+
 __all__ = [
     "ImageSrcResolver",
     "SanitizedHtml",
     "preserve_favorite_img_src",
+    "rewrite_favorite_note_html_refs",
     "sanitize_favorite_html",
 ]

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { X } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import ButtonProgress from "@/components/ui/ButtonProgress.vue";
@@ -120,7 +121,7 @@ const copyLink = async (): Promise<void> => {
         :disabled="busy"
         @click="emit('close')"
       >
-        ✕
+        <X :size="18" :stroke-width="1.8" aria-hidden="true" />
       </button>
     </header>
 
@@ -333,6 +334,8 @@ const copyLink = async (): Promise<void> => {
   position: absolute;
   top: -2px;
   right: 0;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;

@@ -21,13 +21,14 @@ img[data-bundle-src]{cursor:zoom-in}
 .bundle-voice{display:inline-flex;align-items:center;gap:10px;min-width:150px;padding:8px 12px;
   border-radius:8px;border:1px solid var(--bubble-other-border,var(--rule-soft,#e9e7df));background:var(--bubble-other-bg,var(--surface,#fbfbfa));color:var(--bubble-other-ink,#18181b);cursor:pointer;user-select:none;font-size:13px}
 .bundle-voice .bundle-voice-icon{width:24px;height:24px;border-radius:50%;background:var(--surface-sunken,rgb(24 24 27 / 0.08));color:var(--bubble-other-ink,#18181b);
-  display:inline-grid;place-items:center;font-size:11px}
+  display:inline-grid;place-items:center}
+.bundle-voice .bundle-voice-icon svg,.bundle-video svg{transform:translateX(1px)}
 .bundle-voice .bundle-voice-wave{flex:1;height:12px;opacity:.45;
   background:repeating-linear-gradient(90deg,var(--bubble-other-ink,#52504a) 0 2px,transparent 2px 6px)}
 .bundle-voice.is-playing .bundle-voice-wave{opacity:.9;
   background:repeating-linear-gradient(90deg,var(--accent-solid,#147a3d) 0 2px,transparent 2px 6px)}
 .bundle-video{position:relative;display:grid;place-items:center;width:220px;height:140px;border-radius:8px;
-  background:linear-gradient(160deg,#52565e,#2b2e35);color:#fff;cursor:pointer;font-size:26px}
+  background:linear-gradient(160deg,#52565e,#2b2e35);color:#fff;cursor:pointer}
 .bundle-video .bundle-video-duration{position:absolute;right:6px;bottom:5px;font-size:11px;
   background:rgba(0,0,0,.45);border-radius:4px;padding:0 4px}
 .bundle-file{text-decoration:none;color:inherit;display:block}
@@ -41,7 +42,7 @@ img[data-bundle-src]{cursor:zoom-in}
 .bundle-overlay-bar{display:flex;gap:10px;align-items:center;padding:6px 12px;border-radius:999px;
   background:var(--viewer-dock-bg,var(--surface-pop,#fff));border:1px solid var(--rule,#dfdcd3);
   box-shadow:var(--shadow-sm,0 1px 2px rgba(24,24,27,.08));color:var(--viewer-dock-ink,var(--ink,#18181b))}
-.bundle-overlay-bar button,.bundle-overlay-bar a{color:var(--viewer-dock-ink,var(--ink,#18181b));
+.bundle-overlay-bar button,.bundle-overlay-bar a{display:inline-flex;align-items:center;gap:4px;color:var(--viewer-dock-ink,var(--ink,#18181b));
   background:transparent;border:1px solid var(--rule,#dfdcd3);
   border-radius:999px;padding:4px 12px;font:inherit;cursor:pointer;text-decoration:none}
 .bundle-overlay-bar button:hover,.bundle-overlay-bar a:hover{background:var(--hover-tint,rgba(24,24,27,.06))}
@@ -61,6 +62,26 @@ export const VIEWER_SCRIPT = `(function () {
     check.src = probe;
   }
 
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  function makeIcon(size, paths) {
+    var svg = doc.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("width", String(size));
+    svg.setAttribute("height", String(size));
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.8");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < paths.length; i++) {
+      var p = doc.createElementNS(SVG_NS, "path");
+      p.setAttribute("d", paths[i]);
+      svg.appendChild(p);
+    }
+    return svg;
+  }
+
   var overlay = null;
   var keyHandler = null;
   function close() {
@@ -75,7 +96,7 @@ export const VIEWER_SCRIPT = `(function () {
     var shut = doc.createElement("button");
     shut.className = "bundle-overlay-close";
     shut.setAttribute("aria-label", "关闭");
-    shut.textContent = "✕";
+    shut.appendChild(makeIcon(18, ["M18 6 6 18", "m6 6 12 12"]));
     shut.onclick = close;
     overlay.appendChild(shut);
     overlay.addEventListener("click", function (event) { if (event.target === overlay) close(); });
@@ -91,10 +112,12 @@ export const VIEWER_SCRIPT = `(function () {
       var bar = doc.createElement("div");
       bar.className = "bundle-overlay-bar";
       var prev = doc.createElement("button");
-      prev.textContent = "‹ 上一张";
+      prev.appendChild(makeIcon(15, ["m15 18-6-6 6-6"]));
+      prev.appendChild(doc.createTextNode("上一张"));
       var count = doc.createElement("span");
       var next = doc.createElement("button");
-      next.textContent = "下一张 ›";
+      next.appendChild(doc.createTextNode("下一张"));
+      next.appendChild(makeIcon(15, ["m9 18 6-6-6-6"]));
       var file = doc.createElement("a");
       file.textContent = "打开原文件";
       file.target = "_blank";

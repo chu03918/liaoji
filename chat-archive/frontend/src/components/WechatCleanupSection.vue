@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertCircle, Check, Copy, ShieldCheck, X } from "@lucide/vue";
+import { AlertCircle, Check, ChevronRight, Copy, ShieldCheck, X } from "@lucide/vue";
 import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import { ArchiveApiError } from "@/api/archiveApi";
@@ -423,7 +423,15 @@ onBeforeUnmount(() => {
             :data-state="flowStates[index]"
             :aria-current="flowStates[index] === 'working' || flowStates[index] === 'pending' ? 'step' : undefined"
           >
-            <span aria-hidden="true">{{ flowStates[index] === 'done' ? '✓' : index + 1 }}</span>
+            <span aria-hidden="true">
+              <Check
+                v-if="flowStates[index] === 'done'"
+                :size="12"
+                :stroke-width="2.2"
+                aria-hidden="true"
+              />
+              <template v-else>{{ index + 1 }}</template>
+            </span>
             {{ label }}
           </li>
         </ol>
@@ -521,7 +529,7 @@ onBeforeUnmount(() => {
         </AppAction>
 
         <details class="wechat-cleanup-details">
-          <summary>备份详情与操作说明</summary>
+          <summary>备份详情与操作说明<ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" /></summary>
           <p
             v-if="loadError"
             class="wechat-cleanup-why"
@@ -625,6 +633,7 @@ onBeforeUnmount(() => {
           @click="load"
         >
           重新检查
+          <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
         </AppAction>
         <template v-else-if="readiness !== null">
           <AppAction
@@ -635,6 +644,7 @@ onBeforeUnmount(() => {
             @click="load"
           >
             重新检查
+            <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
           </AppAction>
           <AppAction
             v-else-if="blocker === 'import_stale'"
@@ -643,6 +653,7 @@ onBeforeUnmount(() => {
             variant="primary"
           >
             先导入
+            <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
           </AppAction>
           <template v-else-if="hasPending && !partial">
             <AppAction
@@ -652,6 +663,7 @@ onBeforeUnmount(() => {
               variant="primary"
             >
               查看原因
+              <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
             </AppAction>
             <AppAction
               v-else
@@ -662,6 +674,7 @@ onBeforeUnmount(() => {
               @click="syncFirst"
             >
               {{ syncing ? "正在备份" : "先同步，再清理" }}
+              <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
             </AppAction>
           </template>
           <AppAction
@@ -674,6 +687,7 @@ onBeforeUnmount(() => {
             @click="openGuide"
           >
             查看清理指引
+            <ChevronRight :size="16" :stroke-width="1.8" aria-hidden="true" />
           </AppAction>
         </template>
       </div>
@@ -1168,15 +1182,9 @@ onBeforeUnmount(() => {
   width: 100%;
   justify-content: center;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   margin: 10px 0 0;
   text-decoration: none;
-}
-
-.wechat-cleanup-actions > .button::after {
-  font-size: 21px;
-  line-height: 1;
-  content: "›";
 }
 
 .wechat-cleanup-partial {

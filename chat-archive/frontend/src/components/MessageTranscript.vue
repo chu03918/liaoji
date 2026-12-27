@@ -9,6 +9,7 @@ import {
   ArrowUp,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   ClipboardPaste,
   Copy,
@@ -23,6 +24,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  X,
 } from "@lucide/vue";
 import { freezeShareMessages } from "@/lib/archiveFreshness";
 import { useVirtualizer } from "@tanstack/vue-virtual";
@@ -2343,7 +2345,11 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
         aria-label="返回上一层"
         @click="emit('back')"
       >
-        ←
+        <ChevronLeft
+          :size="20"
+          :stroke-width="1.8"
+          aria-hidden="true"
+        />
       </button>
       <div class="transcript-title">
         <strong data-feedback-mask="conversation-name">{{ conversation.display_name }}</strong>
@@ -2728,7 +2734,15 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
         :aria-busy="latestLoading"
         @click="requestLatest"
       >
-        {{ latestLoading ? '正在加载最新…' : latestError !== null ? '加载失败，重试 ↓' : '跳至最新 ↓' }}
+        <span class="scroll-to-bottom-content">
+          <span>{{ latestLoading ? '正在加载最新…' : latestError !== null ? '加载失败，重试' : '跳至最新' }}</span>
+          <ArrowDown
+            v-if="!latestLoading"
+            :size="14"
+            :stroke-width="1.8"
+            aria-hidden="true"
+          />
+        </span>
       </button>
       <span
         class="latest-jump-status"
@@ -2833,7 +2847,11 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
               :disabled="aiBusy"
               @click="close"
             >
-              ✕
+              <X
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
           </header>
           <template v-if="aiSheetMode === 'first-copied'">
@@ -3212,7 +3230,11 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
           aria-label="关闭提示"
           @click="noticeDismissal.dismiss"
         >
-          ✕
+          <X
+            :size="15"
+            :stroke-width="1.8"
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>
@@ -3371,6 +3393,8 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
   position: absolute;
   top: 50%;
   right: -6px;
+  display: inline-grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -3381,6 +3405,17 @@ defineExpose({ scrollToIndex, scrollToMessage, scrollToLatest, captureReadingPos
   font: inherit;
   transform: translateY(-50%);
   cursor: pointer;
+}
+
+.scroll-to-bottom-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.transcript-toast-close {
+  display: inline-grid;
+  place-items: center;
 }
 
 .ai-sheet-close:hover {

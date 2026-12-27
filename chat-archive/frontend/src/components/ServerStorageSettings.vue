@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { ChevronRight } from "@lucide/vue";
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import { ArchiveApiError, type BackupConfig, type BackupRunList, type ObjectStorageConfig } from "@/api/archiveApi";
 import { formatBinaryMiB } from "@/utils/format";
@@ -308,7 +309,7 @@ const disable = async (): Promise<void> => {
           </div>
         </div>
         <details class="server-help">
-          <summary>查看详情</summary><p>{{ isBackup ? '备份在服务器执行。下载备份请在已接入的电脑中操作。' : '配置保存在服务器，与已接入电脑共用。更换目标只影响新上传附件，旧附件留在原存储。' }}</p>
+          <summary><ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" />查看详情</summary><p>{{ isBackup ? '备份在服务器执行。下载备份请在已接入的电脑中操作。' : '配置保存在服务器，与已接入电脑共用。更换目标只影响新上传附件，旧附件留在原存储。' }}</p>
         </details>
       </template>
       <form
@@ -414,7 +415,7 @@ const disable = async (): Promise<void> => {
             ></label>
           </div>
           <details class="server-help">
-            <summary>高级设置与保存方式</summary><label
+            <summary><ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" />高级设置与保存方式</summary><label
               v-if="isBackup"
               class="server-field"
             ><span>备份前缀</span><input v-model="form.prefix"><small>不能放在 a/ 下；清理规则仅作用于备份前缀。</small></label><label
@@ -470,7 +471,7 @@ const disable = async (): Promise<void> => {
           v-if="isBackup && configured && !setup"
           class="server-help"
         >
-          <summary>停用备份</summary><p>停用会移除服务器保存的目标与凭据，云端备份和运行记录仍保留。再次开启需重新填写；上方身份验证仍必填。</p><AppAction
+          <summary><ChevronRight class="disclosure-chevron" :size="15" :stroke-width="1.8" aria-hidden="true" />停用备份</summary><p>停用会移除服务器保存的目标与凭据，云端备份和运行记录仍保留。再次开启需重新填写；上方身份验证仍必填。</p><AppAction
             class="button danger"
             variant="quiet"
             type="button"
@@ -527,8 +528,6 @@ const disable = async (): Promise<void> => {
 .server-field small { color: var(--ink-faint); font-size: 0.75rem; }
 .server-help { font-size: 0.8125rem; color: var(--ink-faint); margin: 16px 0; }
 .server-help summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; gap: 8px; list-style: none; }
-.server-help summary:before { content: "›"; font-size: 1.125rem; }
-.server-help[open] summary:before { transform: rotate(90deg); }
 .server-help p { line-height: 1.7; }
 .server-run-proof { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
 .server-backup-latest { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 4px 0 16px; }

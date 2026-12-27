@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
+import { ArrowUpRight, ChevronRight } from "@lucide/vue";
 import SettingsTip from "@/components/SettingsTip.vue";
 import { useWorkspace } from "@/lib/workspaceContext";
 import {
@@ -73,10 +74,12 @@ const emit = defineEmits<{ openUninstall: [] }>();
           <span class="settings-row-main settings-row-title">
             chatlog-keeper MIT License 全文
           </span>
-          <span
-            class="settings-row-chevron"
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </summary>
         <div class="settings-row-extra">
           <pre class="about-license-text">{{ chatlogKeeperLicense }}</pre>
@@ -117,10 +120,12 @@ const emit = defineEmits<{ openUninstall: [] }>();
           <span class="settings-row-main settings-row-title">
             pinyin-data MIT License 全文
           </span>
-          <span
-            class="settings-row-chevron"
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </summary>
         <div class="settings-row-extra">
           <pre class="about-license-text">{{ pinyinDataLicense }}</pre>
@@ -131,10 +136,12 @@ const emit = defineEmits<{ openUninstall: [] }>();
           <span class="settings-row-main settings-row-title">
             前端第三方依赖（{{ dependencies.length }}）
           </span>
-          <span
-            class="settings-row-chevron"
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </summary>
         <div class="settings-row-extra">
           <ul class="about-list">
@@ -152,10 +159,12 @@ const emit = defineEmits<{ openUninstall: [] }>();
           <span class="settings-row-main settings-row-title">
             参考项目与答谢（{{ referenceProjects.length }}）
           </span>
-          <span
-            class="settings-row-chevron"
+          <ChevronRight
+            class="settings-row-chevron disclosure-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </summary>
         <div class="settings-row-extra">
           <ul class="about-list">

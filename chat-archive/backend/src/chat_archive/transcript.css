@@ -150,15 +150,19 @@
 }
 
 /* 己方气泡内嵌组件（语音时长、合并转发、链接卡、转写等）自动继承己方气泡语义色，
-   确保瑞士石墨 / 曜墨深松青等深底己方气泡内所有次级文字与分割线对比度达标；
-   独立介质卡（文件卡、转账、红包、贴纸）拥有各自底色，不覆写其内部变量。 */
-.msg-row.is-self .msg-bubble:not(.has-file-card, .has-transfer, .has-packet, .has-sticker) {
+   确保瑞士石墨 / 曜墨深松青等深底己方气泡内所有次级文字、状态色、悬停底纹与分割线对比度达标；
+   独立介质卡与透明壳（文件卡、占位卡、转账、红包、贴纸、纯图视频）拥有各自底色或直接落画布，不覆写其内部变量。 */
+.msg-row.is-self .msg-bubble:not(.has-file-card, .has-media-card, .has-transfer, .has-packet, .has-sticker, .has-media-only) {
   --ink: var(--bubble-self-ink, #13251a);
   --ink-strong: var(--bubble-self-ink, #13251a);
   --ink-soft: var(--bubble-self-muted, #2d4c38);
   --ink-faint: var(--bubble-self-muted, #2d4c38);
   --accent-ink: var(--bubble-self-link, #0a539c);
   --link: var(--bubble-self-link, #0a539c);
+  --warn: var(--bubble-self-warn, #7c4b0b);
+  --amber-text: var(--bubble-self-warn, #7c4b0b);
+  --safe: var(--bubble-self-safe, #1c5033);
+  --hover-tint: var(--bubble-self-hover, rgb(19 37 26 / 0.06));
   --rule-soft: var(--bubble-self-divider, rgb(19 37 26 / 0.11));
   --stt-divider: var(--bubble-self-divider, rgb(19 37 26 / 0.11));
   --stt-tag-bg: var(--bubble-self-stt-bg, #d4e8db);
@@ -168,6 +172,26 @@
 
 .msg-row.is-self .msg-bubble a {
   color: var(--bubble-self-link, var(--link, #0a539c));
+}
+
+/* 己方深底气泡（如 swiss-mono）内嵌独立白底/卡片底子组件（复合消息中的 .file-card 或
+   就地展开的 .export-record）必须显式恢复卡片表面可读墨色，避免白字落白底（PSU-2.342 P1-7）。 */
+.msg-row.is-self .msg-bubble .file-card,
+.msg-row.is-self .msg-bubble .export-record {
+  --ink: var(--viewer-dock-ink, #18181b);
+  --ink-strong: var(--viewer-dock-ink, #18181b);
+  --ink-soft: var(--viewer-dock-muted, #52504a);
+  --ink-faint: var(--viewer-dock-muted, #52504a);
+  --accent-ink: var(--safe-strong, #1e5134);
+  --link: var(--safe-strong, #1e5134);
+  --hover-tint: var(--surface-sunken, #efede7);
+  --rule-soft: var(--rule, #dfdcd3);
+  color: var(--viewer-dock-ink, #18181b);
+}
+
+.msg-row.is-self .msg-bubble .file-card a,
+.msg-row.is-self .msg-bubble .export-record a {
+  color: var(--safe-strong, #1e5134);
 }
 
 .msg-row.is-self .msg-bubble.has-tail::before {
@@ -254,7 +278,7 @@
   margin: 0 0 5px;
   padding-left: 8px;
   border-left: 2px solid var(--rule, #dfdcd3);
-  color: var(--ink-soft, #52504a);
+  color: var(--viewer-dock-muted, #52504a);
   font-size: 12px;
   overflow-wrap: anywhere;
 }

@@ -369,8 +369,8 @@ export const semanticAnchorMeta = (
       interactive: true,
       text:
         dualCount > 0
-          ? `已合并 ${String(dualCount)} 条双命中 · 另有 ${String(supplementCount)} 段语义补充 · 查看 ↓`
-          : `另有 ${String(supplementCount)} 段语义补充 · 查看 ↓`,
+          ? `已合并 ${String(dualCount)} 条双命中 · 另有 ${String(supplementCount)} 段语义补充 · 查看`
+          : `另有 ${String(supplementCount)} 段语义补充 · 查看`,
     };
   }
   return { visible: false, interactive: false, text: "" };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Play } from "@lucide/vue";
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 import type { SearchHit } from "@/api/archiveApi";
@@ -162,7 +163,13 @@ onBeforeUnmount(() => {
       class="search-hit-media-play"
       aria-hidden="true"
     >
-      ▶
+      <Play
+        class="search-hit-media-play-glyph"
+        :size="12"
+        :stroke-width="1.8"
+        fill="currentColor"
+        aria-hidden="true"
+      />
     </span>
     <span
       v-if="hit.attachment_kind === 'video' && formatDuration(duration) !== null"
@@ -172,3 +179,9 @@ onBeforeUnmount(() => {
     </span>
   </button>
 </template>
+
+<style scoped>
+.search-hit-media-play-glyph {
+  transform: translateX(1px);
+}
+</style>

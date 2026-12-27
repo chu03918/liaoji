@@ -23,6 +23,7 @@
   },
   "include": [
     "vite.config.ts",
+    "vite.offline-reader.config.ts",
     "scripts/uiCopy.d.mts",
     "scripts/releaseVersions.d.mts"
   ]

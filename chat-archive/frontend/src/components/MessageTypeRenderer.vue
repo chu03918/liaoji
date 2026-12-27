@@ -1,4 +1,16 @@
 <script setup lang="ts">
+import {
+  ArrowRight,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  CloudDownload,
+  ImageOff,
+  JapaneseYen,
+  Play,
+  Undo2,
+  X,
+} from "@lucide/vue";
 import AppAction from "@/components/ui/AppAction.vue";
 import {
   computed,
@@ -8,6 +20,7 @@ import {
   ref,
   shallowReactive,
   watch,
+  type Component,
   type Ref,
 } from "vue";
 
@@ -16,7 +29,7 @@ import AvatarBadge from "@/components/AvatarBadge.vue";
 import EmoticonText from "@/components/EmoticonText.vue";
 import FileAttachmentCard from "@/components/FileAttachmentCard.vue";
 import LinkPreviewCard from "@/components/LinkPreviewCard.vue";
-import MergedForwardCard from "@/components/MergedForwardCard.vue";
+import MergedForwardCard, { type InlineRecordMode } from "@/components/MergedForwardCard.vue";
 import TextMessageViewer from "@/components/TextMessageViewer.vue";
 import SpeechToTextLine from "@/components/SpeechToTextLine.vue";
 import VoiceMessagePlayer from "@/components/VoiceMessagePlayer.vue";
@@ -117,6 +130,16 @@ const props = withDefaults(defineProps<{
    * 守它的是 `e2e/merge-export.spec.ts`——那条用例当场就是红的。
    */
   eagerMedia?: boolean;
+  /** 离线 HTML 阅读器传入的直链解析器（`附件/...`），直接用于 img/audio/video/a，零 fetch。 */
+  attachmentUrl?: ((attachmentId: string) => string | null) | undefined;
+  /** 离线 HTML 阅读器传入的包内路径文本，用于文件卡可折叠「包内位置」。 */
+  attachmentPath?: ((attachmentId: string) => string | null) | undefined;
+  /** 离线 HTML 阅读器传入的媒体说明（如静态 PNG 降级说明）。 */
+  attachmentNote?: ((attachmentId: string) => string | null) | undefined;
+  /** 离线 HTML 阅读器传入的静态引用补充说明（如「原消息未包含在本次导出」）。 */
+  staticReplyNote?: string | null | undefined;
+  /** 静态多选导出或离线打印时控制合并转发卡片是否在气泡内就地折叠/展开。 */
+  inlineRecordMode?: InlineRecordMode;
 }>(), {
   showSenderName: false,
   highlightQuery: undefined,
@@ -130,6 +153,11 @@ const props = withDefaults(defineProps<{
   selectable: true,
   eagerMedia: false,
   semanticRange: false,
+  attachmentUrl: undefined,
+  attachmentPath: undefined,
+  attachmentNote: undefined,
+  staticReplyNote: null,
+  inlineRecordMode: "none",
 });
 
 const emit = defineEmits<{
@@ -141,6 +169,7 @@ const emit = defineEmits<{
   "enable-sticker-fetch": [];
   "open-zoom": [zoom: string];
   "close-zoom": [];
+  "media-error": [attachmentId: string];
 }>();
 
 const mediaLabels: Record<AttachmentSummary["kind"], string> = {
@@ -170,6 +199,8 @@ const failureLabels: Record<string, string> = {
   IMAGE_KEY_UNAVAILABLE: "图片密钥尚未恢复，可点击重试或在下次同步时自动补解。",
   EMOJI_CDN_DISABLED: "表情资源需要联网读取；当前未启用受控 CDN 访问。",
   EMOJI_CDN_UNAVAILABLE: "表情资源无法取回：该表情的来源地址不可用或返回的内容与记录不符。",
+  OFFLINE_EXCLUDED: "导出时未选择此类附件，消息记录已保留。",
+  OFFLINE_MISSING: "附件没能带上，消息记录已保留。",
   [REMOTE_ATTACHMENT_UNAVAILABLE_CODE]: "此端未开放附件浏览。",
 };
 
@@ -325,9 +356,17 @@ const effectiveReply = computed<ReplyPreview | null>(() => {
 /** 引用条上要画的那一张；没有、或这一端取不到字节时为 null。 */
 const quotedMedia = computed<AttachmentSummary | null>(() => effectiveReply.value?.media ?? null);
 
+const directAttachmentUrl = (attachmentId: string): string | undefined => {
+  const value = props.attachmentUrl?.(attachmentId)?.trim() ?? "";
+  return value === "" ? undefined : value;
+};
+
+const resolvedPreviewUrl = (attachmentId: string): string | undefined =>
+  directAttachmentUrl(attachmentId) ?? previewUrls[attachmentId];
+
 const quotedMediaUrl = computed<string | undefined>(() => {
   const media = quotedMedia.value;
-  return media === null ? undefined : previewUrls[media.id];
+  return media === null ? undefined : resolvedPreviewUrl(media.id);
 });
 
 const hasLoadedEmoji = computed(() =>
@@ -339,18 +378,77 @@ const hasLoadedEmoji = computed(() =>
   ),
 );
 
+const isGenericEmojiPlaceholder = computed(() => {
+  if (props.message.message_type !== "emoji") return false;
+  if (
+    !props.message.attachments.some(
+      (attachment) =>
+        attachment.kind === "emoji" ||
+        (attachment.kind === "file" && attachment.mime_type === "image/x-wxgf"),
+    )
+  ) {
+    return false;
+  }
+  const trimmed = props.message.content_text.trim();
+  return trimmed === "" || trimmed === "[动画表情]" || trimmed === "[表情]";
+});
+
 const isTextual = computed(
   () =>
     props.message.parse_status !== "unsupported" &&
     ["text", "emoji", "quote"].includes(props.message.message_type) &&
-    !(props.message.message_type === "emoji" && hasLoadedEmoji.value),
+    !(props.message.message_type === "emoji" && (hasLoadedEmoji.value || isGenericEmojiPlaceholder.value)),
 );
 
 // A sticker that actually rendered is the whole message; the bubble chrome
 // around it (border, background, tail) only frames empty padding. Placeholders
 // and failures keep the bubble: text needs a surface to sit on.
 const isStickerOnly = computed(
-  () => props.message.message_type === "emoji" && hasLoadedEmoji.value,
+  () =>
+    props.message.message_type === "emoji" &&
+    hasLoadedEmoji.value &&
+    props.message.attachments.length > 0 &&
+    props.message.attachments.every((attachment) => attachment.kind === "emoji"),
+);
+
+// 纯未缓存 / 缺失动画表情（无额外表情名文案）直接由外层原生气泡承托单层提示行，
+// 消除外层气泡套虚线内盒的双层堆叠与冗余「[动画表情]」占位文本。
+const isEmojiCueOnly = computed(
+  () =>
+    props.message.message_type === "emoji" &&
+    !hasLoadedEmoji.value &&
+    !isTextual.value &&
+    !isReadableSummary.value &&
+    props.message.attachments.length === 1 &&
+    props.message.attachments[0]?.kind === "emoji",
+);
+
+// 独立文件卡自行绘制卡片底色与边线，仅在整条气泡主体仅为文件附件时剥离外层气泡壳；
+// 避免合并转发、链接卡或带正文的复合消息因内含 file 附件而误删卡片底色与阴影。
+const isFileCardOnly = computed(
+  () =>
+    transferCard.value === null &&
+    packetCard.value === null &&
+    mergedForwardCard.value === null &&
+    linkPreviewCard.value === null &&
+    !isTextual.value &&
+    safeLink.value === null &&
+    !isReadableSummary.value &&
+    props.message.attachments.length > 0 &&
+    props.message.attachments.every((attachment) => attachment.kind === "file"),
+);
+
+// 附件待定位 / 未识别类型占位卡自行承担虚线卡片表面，剥离外层气泡壳避免双重嵌套及深底己方气泡文字失配。
+const isMediaCardOnly = computed(
+  () =>
+    transferCard.value === null &&
+    packetCard.value === null &&
+    mergedForwardCard.value === null &&
+    linkPreviewCard.value === null &&
+    !isTextual.value &&
+    safeLink.value === null &&
+    !isReadableSummary.value &&
+    props.message.attachments.length === 0,
 );
 
 // 纯图片/视频消息与表情包、文件卡一致：无正文文本且媒体可内联呈现时，
@@ -399,17 +497,17 @@ const TRANSFER_SETTLED_LABELS: Record<string, string> = {
   received: "收款时间",
   refunded: "退还时间",
 };
-const TRANSFER_STATUS_ICONS: Record<string, string> = {
-  received: "✓",
-  refunded: "↩",
-  pending: "→",
-  unknown: "?",
+const TRANSFER_STATUS_ICONS: Record<string, Component> = {
+  received: Check,
+  refunded: Undo2,
+  pending: ArrowRight,
+  unknown: CircleHelp,
 };
 const transferStatusLabel = computed(
   () => TRANSFER_STATUS_LABELS[transferStatus.value] ?? TRANSFER_STATUS_LABELS["unknown"],
 );
-const transferStatusIcon = computed(
-  () => TRANSFER_STATUS_ICONS[transferStatus.value] ?? TRANSFER_STATUS_ICONS["unknown"],
+const transferStatusIcon = computed<Component>(
+  () => TRANSFER_STATUS_ICONS[transferStatus.value] ?? CircleHelp,
 );
 const transferAmount = computed(() => transferCard.value?.transfer_amount?.trim() || "金额未记录");
 // 微信自己也只在真的写过附言时才画这一行。空就是空：null 让那一行整行不出现，
@@ -564,10 +662,15 @@ const pendingMedia = computed<{ chip: string; name: string | null }>(() => {
   return { chip: mediaLabels[type === "video" ? "video" : "image"], name: null };
 });
 
-const hasReadyAudio = computed(() =>
-  props.message.attachments.some(
-    (attachment) => attachment.kind === "audio" && attachment.content_available,
-  ),
+const hasReadyAudio = computed(
+  () =>
+    mergedForwardCard.value === null &&
+    transferCard.value === null &&
+    packetCard.value === null &&
+    linkPreviewCard.value === null &&
+    props.message.attachments.some(
+      (attachment) => attachment.kind === "audio" && attachment.content_available,
+    ),
 );
 
 const hasWideCard = computed(
@@ -608,6 +711,18 @@ const highlightedBodyParts = computed(() =>
     : highlightParts(messageBody.value, activeHighlightQuery.value),
 );
 
+const isAppFileCardPlaceholder = computed(() => {
+  if (props.message.app_card?.kind !== "file") return false;
+  if (
+    props.message.attachments.length === 0 ||
+    !props.message.attachments.every((attachment) => attachment.kind === "file")
+  ) {
+    return false;
+  }
+  const trimmed = props.message.content_text.trim();
+  return trimmed === "" || trimmed === "[文件]" || trimmed.startsWith("[文件] ");
+});
+
 const isReadableSummary = computed(
   () =>
     props.message.parse_status !== "unsupported" &&
@@ -616,13 +731,15 @@ const isReadableSummary = computed(
     // 解析器认真产出的，藏起来就是丢数据。
     (props.message.message_type !== "unknown" ||
       props.message.source_message_type !== undefined) &&
-    !(props.message.message_type === "emoji" && hasLoadedEmoji.value) &&
+    !(props.message.message_type === "emoji" && (hasLoadedEmoji.value || isGenericEmojiPlaceholder.value)) &&
+    !isAppFileCardPlaceholder.value &&
     !["image", "audio", "video", "file"].includes(props.message.message_type) &&
     safeLink.value === null &&
     props.message.content_text.trim() !== "",
 );
 
 const canRetry = (attachment: AttachmentSummary): boolean =>
+  props.attachmentUrl === undefined && (
   (props.resolveAttachment !== undefined && allowsDiscoveredMediaRecovery &&
     ["image", "video"].includes(attachment.kind) && attachment.cache_status === "discovered") ||
   (props.resolveAttachment !== undefined && allowsDiscoveredMediaRecovery &&
@@ -632,10 +749,14 @@ const canRetry = (attachment: AttachmentSummary): boolean =>
   // came back empty — the next one may not. EMOJI_CDN_DISABLED is the other
   // case: nothing is allowed to reach the network, so offering a retry that
   // can only fail would be a lie.
-  attachment.failure_code === "EMOJI_CDN_UNAVAILABLE";
+  attachment.failure_code === "EMOJI_CDN_UNAVAILABLE");
 
 const statusLabel = (attachment: AttachmentSummary): string =>
-  attachment.failure_code === "IMAGE_KEY_UNAVAILABLE"
+  attachment.failure_code === "OFFLINE_EXCLUDED"
+    ? "未选择"
+    : attachment.failure_code === "OFFLINE_MISSING"
+      ? "未带上"
+    : attachment.failure_code === "IMAGE_KEY_UNAVAILABLE"
     ? "缺少图片密钥"
     : attachment.failure_code === "AUDIO_CDN_ONLY"
       ? "本机未保存"
@@ -719,6 +840,7 @@ const markPreviewFailed = (attachmentId: string): void => {
     Reflect.deleteProperty(previewUrls, attachmentId);
   }
   previewErrors[attachmentId] = "媒体内容无法解码。";
+  emit("media-error", attachmentId);
 };
 
 const emojiPlaceholder = (attachment: AttachmentSummary): string => {
@@ -728,8 +850,24 @@ const emojiPlaceholder = (attachment: AttachmentSummary): string => {
   return isDeferredEmoji(attachment) ? "表情待加载" : "表情暂时不可用";
 };
 
+const unavailableEmojiTitle = (attachment: AttachmentSummary): string => {
+  if (attachment.failure_code === "OFFLINE_EXCLUDED") return "动画表情未选择导出";
+  if (attachment.failure_code === "OFFLINE_MISSING") return "动画表情未带上";
+  if (attachment.failure_code === "EMOJI_CDN_DISABLED") return "动画表情未存本机";
+  return "动画表情暂不可用";
+};
+
+const unavailableEmojiSubtitle = (attachment: AttachmentSummary): string => {
+  if (attachment.failure_code === "OFFLINE_EXCLUDED") return "导出时未包含此类附件";
+  if (attachment.failure_code === "OFFLINE_MISSING") return "导出包中未带上此表情";
+  if (attachment.failure_code === "EMOJI_CDN_DISABLED") return "联网未启用";
+  if (attachment.failure_code === "EMOJI_CDN_UNAVAILABLE") return "无法取回，可尝试重试";
+  if (attachment.failure_code === REMOTE_ATTACHMENT_UNAVAILABLE_CODE) return "此端未提供";
+  return statusLabel(attachment);
+};
+
 const videoPreviewUrl = (attachmentId: string): string | undefined => {
-  const url = previewUrls[attachmentId];
+  const url = resolvedPreviewUrl(attachmentId);
   return url === undefined ? undefined : `${url}#t=0.001`;
 };
 
@@ -784,6 +922,7 @@ const showPreview = async (attachment: AttachmentSummary, content: Blob): Promis
 };
 
 const openAttachment = async (attachment: AttachmentSummary, automatic = false): Promise<void> => {
+  if (directAttachmentUrl(attachment.id) !== undefined) return;
   const loader = props.loadAttachment;
   if (!attachment.content_available || loader === undefined) return;
   if (lifecycle.disposed || loadingIds.has(attachment.id)) return;
@@ -1114,8 +1253,10 @@ onBeforeUnmount(() => {
           'has-link-card': linkPreviewCard !== null,
           'has-voice': hasReadyAudio,
           'has-sticker': isStickerOnly,
+          'has-emoji-cue': isEmojiCueOnly,
           'has-media-only': isMediaOnly,
-          'has-file-card': message.attachments.some(attachment => attachment.kind === 'file'),
+          'has-file-card': isFileCardOnly,
+          'has-media-card': isMediaCardOnly,
         }"
       >
         <button
@@ -1129,7 +1270,14 @@ onBeforeUnmount(() => {
             class="transfer-card-icon"
             :class="`is-${transferStatus}`"
             aria-hidden="true"
-          >{{ transferStatusIcon }}</span>
+          >
+            <component
+              :is="transferStatusIcon"
+              :size="19"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+          </span>
           <span
             data-feedback-mask="message-body"
             class="transfer-card-main"
@@ -1140,7 +1288,13 @@ onBeforeUnmount(() => {
           <span
             class="transfer-card-chevron"
             aria-hidden="true"
-          >›</span>
+          >
+            <ChevronRight
+              :size="18"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+          </span>
           <span
             data-feedback-mask="message-body"
             class="transfer-card-foot"
@@ -1161,7 +1315,31 @@ onBeforeUnmount(() => {
           <span
             class="packet-card-icon"
             aria-hidden="true"
-          >{{ isGroupPayment ? "¥" : "🧧" }}</span>
+          >
+            <JapaneseYen
+              v-if="isGroupPayment"
+              :size="19"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
+            <svg
+              v-else
+              class="packet-envelope-svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="3" width="16" height="18" rx="3" />
+              <path d="M4 8.5c2.6 2.2 5.2 3.2 8 3.2s5.4-1 8-3.2" />
+              <circle cx="12" cy="12" r="2.2" />
+            </svg>
+          </span>
           <span
             data-feedback-mask="message-body"
             class="packet-card-main"
@@ -1181,6 +1359,7 @@ onBeforeUnmount(() => {
         <MergedForwardCard
           v-else-if="mergedForwardCard !== null"
           :card="mergedForwardCard"
+          :inline-mode="inlineRecordMode"
           :data-record-message-id="message.id"
           @open="emit('open-record', message.id)"
         />
@@ -1264,9 +1443,9 @@ onBeforeUnmount(() => {
                   @failed="markPreviewFailed(attachment.id)"
                 />
                 <img
-                  v-else-if="previewUrls[attachment.id] !== undefined"
+                  v-else-if="resolvedPreviewUrl(attachment.id) !== undefined"
                   class="attachment-emoji"
-                  :src="previewUrls[attachment.id]"
+                  :src="resolvedPreviewUrl(attachment.id)"
                   :alt="message.content_text || '表情附件'"
                   :width="imageDimensions[attachment.id]?.width"
                   :height="imageDimensions[attachment.id]?.height"
@@ -1281,12 +1460,17 @@ onBeforeUnmount(() => {
                   @click.stop="emit('enable-sticker-fetch')"
                 >
                   <span
-                    class="emoji-unlock-mark"
+                    class="emoji-status-icon"
                     aria-hidden="true"
-                  >🙂</span>
+                  >
+                    <CloudDownload
+                      :size="16"
+                      :stroke-width="1.8"
+                    />
+                  </span>
                   <span class="emoji-unlock-copy">
-                    <strong>表情图片没有存在本机</strong>
-                    <small>点这里联网取回并显示</small>
+                    <strong>动画表情未存本机</strong>
+                    <small>点击联网加载</small>
                   </span>
                 </button>
                 <span
@@ -1307,9 +1491,9 @@ onBeforeUnmount(() => {
                 @click="emit('open-media', attachment.id)"
               >
                 <img
-                  v-if="attachment.kind === 'image' && previewUrls[attachment.id] !== undefined"
+                  v-if="attachment.kind === 'image' && resolvedPreviewUrl(attachment.id) !== undefined"
                   class="attachment-image"
-                  :src="previewUrls[attachment.id]"
+                  :src="resolvedPreviewUrl(attachment.id)"
                   :alt="attachment.file_name ?? '图片附件'"
                   :width="imageDimensions[attachment.id]?.width"
                   :height="imageDimensions[attachment.id]?.height"
@@ -1336,11 +1520,17 @@ onBeforeUnmount(() => {
                   {{ loadingIds.has(attachment.id) ? "正在加载媒体……" : "媒体暂时不可用" }}
                 </span>
                 <span
-                  v-if="attachment.kind === 'video' && previewUrls[attachment.id] !== undefined"
+                  v-if="attachment.kind === 'video' && resolvedPreviewUrl(attachment.id) !== undefined"
                   class="media-play-overlay"
                   aria-hidden="true"
                 >
-                  ▶
+                  <Play
+                    class="play-icon-optical"
+                    :size="20"
+                    :stroke-width="1.8"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  />
                 </span>
                 <span
                   v-if="attachment.kind === 'video' && formatDuration(mediaDurations[attachment.id]) !== null"
@@ -1361,7 +1551,7 @@ onBeforeUnmount(() => {
                   {{ variantBadge.label }}
                 </span>
                 <AppAction
-                  v-if="previewErrors[attachment.id] !== undefined"
+                  v-if="previewErrors[attachment.id] !== undefined && props.attachmentUrl === undefined"
                   class="text-action attachment-action"
                   type="button"
                   @click="openAttachment(attachment)"
@@ -1376,11 +1566,18 @@ onBeforeUnmount(() => {
               >
                 {{ previewErrors[attachment.id] }}
               </p>
+              <small
+                v-if="attachmentNote?.(attachment.id)"
+                class="attachment-offline-note"
+              >
+                {{ attachmentNote(attachment.id) }}
+              </small>
             </template>
 
             <template v-else-if="attachment.kind === 'audio' && attachment.content_available">
               <VoiceMessagePlayer
-                :load-audio="() => loadVoice(attachment.id)"
+                :load-audio="directAttachmentUrl(attachment.id) !== undefined ? undefined : () => loadVoice(attachment.id)"
+                :src-url="directAttachmentUrl(attachment.id) ?? null"
                 :label="attachment.file_name ?? '语音消息'"
                 :duration-ms="attachment.duration_ms"
               />
@@ -1403,10 +1600,46 @@ onBeforeUnmount(() => {
                   : failureLabels[attachment.failure_code] ?? '附件暂时不可用。'"
                 :can-retry="canRetry(attachment)"
                 :busy="loadingIds.has(attachment.id)"
+                :href="directAttachmentUrl(attachment.id) ?? null"
+                :package-path="attachmentPath?.(attachment.id) ?? null"
                 @preview="emit('open-file', attachment.id)"
                 @download="downloadAttachment(attachment)"
                 @retry="emit('retry-attachment', attachment.id)"
               />
+              <p
+                v-if="previewErrors[attachment.id] !== undefined"
+                class="attachment-reason"
+                role="alert"
+              >
+                {{ previewErrors[attachment.id] }}
+              </p>
+            </template>
+
+            <template v-else-if="attachment.kind === 'emoji'">
+              <div class="emoji-unavailable">
+                <span
+                  class="emoji-status-icon"
+                  aria-hidden="true"
+                >
+                  <ImageOff
+                    :size="16"
+                    :stroke-width="1.8"
+                  />
+                </span>
+                <span class="emoji-unlock-copy">
+                  <strong>{{ unavailableEmojiTitle(attachment) }}</strong>
+                  <small>{{ unavailableEmojiSubtitle(attachment) }}</small>
+                </span>
+                <AppAction
+                  v-if="canRetry(attachment)"
+                  class="text-action attachment-action"
+                  type="button"
+                  :disabled="loadingIds.has(attachment.id)"
+                  @click="emit('retry-attachment', attachment.id)"
+                >
+                  重试
+                </AppAction>
+              </div>
               <p
                 v-if="previewErrors[attachment.id] !== undefined"
                 class="attachment-reason"
@@ -1537,7 +1770,7 @@ onBeforeUnmount(() => {
            jump to — but the reply still points at something, and showing
            nothing was the reason a quote read as a bare sentence. -->
       <p
-        v-else-if="effectiveReply !== null"
+        v-else-if="effectiveReply !== null || staticReplyNote"
         data-feedback-mask="message-body"
         class="msg-reply is-static"
       >
@@ -1547,7 +1780,13 @@ onBeforeUnmount(() => {
           :src="quotedMediaUrl"
           alt=""
         >
-        {{ effectiveReply.senderName }}：<EmoticonText :text="effectiveReply.snippet" />
+        <template v-if="effectiveReply !== null">
+          {{ effectiveReply.senderName }}：<EmoticonText :text="effectiveReply.snippet" />
+        </template>
+        <small
+          v-if="staticReplyNote"
+          class="msg-reply-note"
+        >{{ staticReplyNote }}</small>
       </p>
       <TextMessageViewer
         :open="textViewerOpen"
@@ -1578,14 +1817,25 @@ onBeforeUnmount(() => {
               aria-label="关闭转账详情"
               @click="closeZoom"
             >
-              ×
+              <X
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
             <div class="transfer-detail-summary">
               <span
                 class="transfer-detail-icon"
                 :class="`is-${transferStatus}`"
                 aria-hidden="true"
-              >{{ transferStatusIcon }}</span>
+              >
+                <component
+                  :is="transferStatusIcon"
+                  :size="26"
+                  :stroke-width="1.8"
+                  aria-hidden="true"
+                />
+              </span>
               <p :class="`transfer-detail-status is-${transferStatus}`">
                 {{ transferStatusLabel }}
               </p>
@@ -1642,7 +1892,11 @@ onBeforeUnmount(() => {
               :aria-label="isGroupPayment ? '关闭群收款详情' : '关闭红包详情'"
               @click="closeZoom"
             >
-              ×
+              <X
+                :size="18"
+                :stroke-width="1.8"
+                aria-hidden="true"
+              />
             </button>
             <div
               class="packet-detail-summary"
@@ -1651,7 +1905,31 @@ onBeforeUnmount(() => {
               <span
                 class="packet-detail-icon"
                 aria-hidden="true"
-              >{{ isGroupPayment ? "¥" : "🧧" }}</span>
+              >
+                <JapaneseYen
+                  v-if="isGroupPayment"
+                  :size="25"
+                  :stroke-width="1.8"
+                  aria-hidden="true"
+                />
+                <svg
+                  v-else
+                  class="packet-envelope-svg"
+                  width="26"
+                  height="26"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="3" width="16" height="18" rx="3" />
+                  <path d="M4 8.5c2.6 2.2 5.2 3.2 8 3.2s5.4-1 8-3.2" />
+                  <circle cx="12" cy="12" r="2.2" />
+                </svg>
+              </span>
               <p
                 data-feedback-mask="message-body"
                 class="packet-detail-scene"
@@ -1701,3 +1979,14 @@ onBeforeUnmount(() => {
     />
   </article>
 </template>
+
+<style scoped>
+.play-icon-optical {
+  transform: translateX(1px);
+}
+
+.transfer-card-chevron {
+  display: inline-flex;
+  align-items: center;
+}
+</style>

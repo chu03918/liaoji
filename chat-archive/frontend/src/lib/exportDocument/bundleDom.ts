@@ -36,6 +36,27 @@ const MISSING_WORDS: Record<BundleKind, string> = {
   file: "这个文件本机没有，没能带上",
 };
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+const LUCIDE_PLAY_PATH =
+  "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z";
+
+const playIcon = (owner: Document, size: number): SVGSVGElement => {
+  const svg = owner.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "currentColor");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.8");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+  const path = owner.createElementNS(SVG_NS, "path");
+  path.setAttribute("d", LUCIDE_PLAY_PATH);
+  svg.append(path);
+  return svg;
+};
+
 const element = (owner: Document, tag: string, className: string, text?: string): HTMLElement => {
   const node = owner.createElement(tag);
   node.className = className;
@@ -83,7 +104,8 @@ const rewriteVideo = (
   const media = section.querySelector(".attachment-media-button");
   let replacement: HTMLElement;
   if (path !== undefined) {
-    replacement = element(owner, "div", "bundle-video", "▶");
+    replacement = element(owner, "div", "bundle-video");
+    replacement.append(playIcon(owner, 26));
     replacement.setAttribute("data-bundle-video", relativeUrl(path));
     replacement.setAttribute("role", "button");
     const duration = clock(input.durations.get(id));
@@ -105,8 +127,10 @@ const rewriteVoice = (section: HTMLElement, id: string, path: string | undefined
     replacement = element(owner, "div", "bundle-voice");
     replacement.setAttribute("data-bundle-audio", relativeUrl(path));
     replacement.setAttribute("role", "button");
+    const voiceIcon = element(owner, "span", "bundle-voice-icon");
+    voiceIcon.append(playIcon(owner, 12));
     replacement.append(
-      element(owner, "span", "bundle-voice-icon", "▶"),
+      voiceIcon,
       element(owner, "span", "bundle-voice-wave"),
       element(owner, "span", "bundle-voice-time", clock(input.durations.get(id)) ?? "语音"),
     );

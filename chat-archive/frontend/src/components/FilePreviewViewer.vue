@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import MiddleFilename from "@/components/MiddleFilename.vue";
-import { ChevronLeft, ChevronRight, Download, Info, X } from "@lucide/vue";
+import { ChevronLeft, ChevronRight, Download, Folder, Info, Minus, Plus, X } from "@lucide/vue";
 import { computed, nextTick, onBeforeUnmount, ref, toRef, watch } from "vue";
 
 import type { AttachmentSummary } from "@/api/archiveApi";
@@ -478,7 +478,11 @@ onBeforeUnmount(release);
             :disabled="!zoom.canZoomOut.value"
             @click="zoom.zoomOut"
           >
-            −
+            <Minus
+              :size="15"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
           </button>
           <button
             type="button"
@@ -496,7 +500,11 @@ onBeforeUnmount(release);
             :disabled="!zoom.canZoomIn.value"
             @click="zoom.zoomIn"
           >
-            +
+            <Plus
+              :size="15"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
           </button>
         </div>
       </div>
@@ -794,9 +802,11 @@ onBeforeUnmount(release);
                 :file-name="entry.name"
                 size="sm"
               />
-              <span
+              <Folder
                 v-else
-                class="file-preview-folder"
+                class="file-preview-folder-icon"
+                :size="18"
+                :stroke-width="1.8"
                 aria-hidden="true"
               />
               <span class="file-preview-entry-name">{{ entry.name }}</span>
@@ -808,3 +818,16 @@ onBeforeUnmount(release);
     </section>
   </div>
 </template>
+
+<style scoped>
+.zoom-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.file-preview-folder-icon {
+  flex: none;
+  color: var(--amber-text);
+}
+</style>

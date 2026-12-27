@@ -1371,22 +1371,6 @@ a:hover {
   color: var(--ink-faint);
 }
 
-.job-control-arrow {
-  width: 9px;
-  height: 9px;
-  border-top: 1.5px solid currentcolor;
-  border-right: 1.5px solid currentcolor;
-  transform: rotate(45deg);
-}
-
-.job-control-pause-icon {
-  position: relative;
-  width: 11px;
-  height: 13px;
-  border-right: 3px solid currentcolor;
-  border-left: 3px solid currentcolor;
-}
-
 .job-control-spinner {
   width: 14px;
   height: 14px;
@@ -2683,6 +2667,9 @@ a:hover {
 }
 
 .overview-jobs-pages button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-height: 44px;
   padding: 0 14px;
   border: 0;
@@ -2761,6 +2748,9 @@ a:hover {
 }
 
 .stat-card em.stat-card-link-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   color: var(--link);
 }
 
@@ -4359,6 +4349,7 @@ a:hover {
 .msg-bubble.has-file-card.has-tail::before { display: none; }
 
 .msg-bubble.has-file-card .attachment-list {
+  gap: 8px;
   margin-top: 0;
   border-top: 0;
 }
@@ -4368,10 +4359,29 @@ a:hover {
   border-bottom: 0;
 }
 
+/* 待定位媒体 / 未知类型占位卡自带虚线卡片表面，剥离外层气泡避免双重边框与深底失配。 */
+.msg-bubble.has-media-card,
+.msg-row.is-self .msg-bubble.has-media-card {
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-bubble);
+  background: transparent;
+  box-shadow: none;
+}
+
+.msg-bubble.has-media-card.has-tail::before {
+  display: none;
+}
+
 .msg-bubble.has-merged-forward {
   width: min(360px, 100%);
   padding: 0;
   overflow: visible;
+}
+
+.msg-bubble.has-merged-forward:has(.is-inline-expanded),
+.msg-bubble.has-merged-forward:has(.is-inline-details[open]) {
+  width: min(460px, 100%);
 }
 
 /* 卡片自己撑宽度：标题短的时候不该拉出一整片空白，长的时候封顶。min-width
@@ -4384,11 +4394,18 @@ a:hover {
   overflow: visible;
 }
 
-.msg-bubble.has-transfer {
+.msg-bubble.has-transfer,
+.msg-row.is-self .msg-bubble.has-transfer {
   width: min(304px, 100%);
   padding: 0;
   border-color: var(--safe-border);
+  background: var(--safe-bg);
   overflow: hidden;
+}
+
+.msg-bubble.has-transfer.has-tail::before,
+.msg-bubble.has-packet.has-tail::before {
+  display: none;
 }
 
 /* 表情包本身就是整条消息：气泡的边框、底色和小尾巴只会围出一圈空白，
@@ -4411,6 +4428,22 @@ a:hover {
 }
 
 .msg-bubble.has-sticker .attachment-row {
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* 纯未缓存 / 缺失动画表情复用原生气泡作为唯一容器，去掉多余内边距与顶分割线，避免双层嵌套框。 */
+.msg-bubble.has-emoji-cue {
+  padding: 0;
+  overflow: hidden;
+}
+
+.msg-bubble.has-emoji-cue .attachment-list {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.msg-bubble.has-emoji-cue .attachment-row {
   padding: 0;
   border-bottom: 0;
 }
@@ -4527,15 +4560,19 @@ a:hover {
 /* 红包在微信里是一整张红色封套，不是气泡里的一行字：图标、祝福语，
    底下一条分隔线压着「微信红包」。群收款走同一套结构但不上红——
    它是一张要钱的账单，染成礼物的颜色就是在替它说好话。 */
-.msg-bubble.has-packet {
+.msg-bubble.has-packet,
+.msg-row.is-self .msg-bubble.has-packet {
   width: min(304px, 100%);
   padding: 0;
   border-color: var(--danger-border);
+  background: var(--danger-bg);
   overflow: hidden;
 }
 
-.msg-bubble.has-packet:has(.packet-card.is-bill) {
+.msg-bubble.has-packet:has(.packet-card.is-bill),
+.msg-row.is-self .msg-bubble.has-packet:has(.packet-card.is-bill) {
   border-color: var(--rule);
+  background: var(--surface-pop);
 }
 
 .packet-card {
@@ -5084,6 +5121,114 @@ a:hover {
   background: var(--hover-tint);
 }
 
+.merged-forward-card.is-inline-details,
+.merged-forward-card.is-inline-expanded {
+  cursor: default;
+}
+
+.merged-forward-card.is-inline-details {
+  padding: 0;
+}
+
+.merged-forward-card.is-inline-details:hover,
+.merged-forward-card.is-inline-expanded:hover {
+  background: transparent;
+}
+
+.merged-forward-summary {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 0;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+  transition: background-color 140ms ease;
+}
+
+.merged-forward-summary::-webkit-details-marker {
+  display: none;
+}
+
+.merged-forward-summary::after {
+  content: none;
+}
+
+.merged-forward-summary:hover {
+  background: var(--hover-tint);
+}
+
+.merged-forward-summary:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.merged-forward-chevron {
+  flex: none;
+  transition: transform 0.16s ease;
+}
+
+.merged-forward-card.is-inline-details[open] .merged-forward-preview {
+  display: none;
+}
+
+.merged-forward-card.is-inline-details[open] .merged-forward-chevron {
+  transform: rotate(90deg);
+}
+
+.merged-forward-card.is-inline-details[open] .merged-forward-footer {
+  margin-top: 4px;
+}
+
+.merged-forward-inline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 14px 13px;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.merged-forward-inline-body.is-expanded {
+  padding: 2px 0 4px;
+  border-top: 0;
+}
+
+.merged-forward-inline-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 9px;
+  border-left: 2px solid var(--rule-soft);
+}
+
+.merged-forward-inline-line {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.merged-forward-inline-reply {
+  margin: 0;
+  padding-left: 8px;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.merged-forward-inline-more {
+  margin: 2px 0 0;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.merged-forward-footer.is-static {
+  min-height: 34px;
+  margin-top: 8px;
+}
+
 .merged-forward-card:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: -2px;
@@ -5598,7 +5743,7 @@ button.merged-forward-nested:focus-visible {
 }
 
 .msg-text-expand:hover {
-  background: var(--surface-pop);
+  background: var(--hover-tint);
 }
 
 .msg-row.is-self .msg-bubble .msg-text-expand {
@@ -5619,16 +5764,19 @@ button.merged-forward-nested:focus-visible {
 .msg-reply {
   display: block;
   overflow: hidden;
-  width: 100%;
-  min-height: 32px;
-  margin-top: 4px;
-  padding: 4px 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 28px;
+  margin: 4px 0 0;
+  padding: 4px 9px;
   border: 0;
-  background: transparent;
-  color: var(--ink-soft);
+  border-radius: 6px;
+  background: var(--reply-bg);
+  color: var(--reply-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.5;
   text-align: left;
   text-overflow: ellipsis;
   touch-action: manipulation;
@@ -5636,54 +5784,49 @@ button.merged-forward-nested:focus-visible {
   white-space: nowrap;
 }
 
-.msg-row.is-self .msg-reply {
-  text-align: right;
-}
-
 .msg-reply:hover,
 .msg-reply:active {
-  background: var(--rule-soft);
+  background: var(--reply-hover-bg);
 }
 
-/* 被引的那条消息的图片（PSU-2.158）。行内块而不是 flex：引用条靠 text-align
-   决定左右（自己发的那一侧靠右），换成 flex 就得把那条规则再写一遍。 */
+/* 被引的那条消息的图片（PSU-2.158）。行内块而不是 flex：引用条单行截断且自带
+   inline 内容排布，保持与文本基线对齐。 */
 .msg-reply-thumb {
   display: inline-block;
-  width: 26px;
-  height: 26px;
-  margin-right: 5px;
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
   border-radius: 4px;
   object-fit: cover;
   vertical-align: middle;
 }
 
-/* No jump target: the quoted message is not in this archive. Nothing about it
-   should suggest it can be clicked. */
+/* No jump target: the quoted message is not in this archive. Keep the quote
+   quiet and borderless without implying clickability. */
 .msg-reply.is-static {
   cursor: default;
 }
 
 .msg-reply.is-static:hover,
 .msg-reply.is-static:active {
-  background: transparent;
-}
-
-.msg-row.is-self .msg-reply {
-  text-align: right;
+  background: var(--reply-bg);
 }
 
 .msg-reply:focus-visible {
   outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .msg-media-card {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border: 1px dashed var(--rule);
-  border-radius: var(--radius-btn);
+  gap: 5px;
+  padding: 10px 13px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--radius-bubble);
   background: var(--surface-pop);
+  box-shadow: var(--bubble-other-shadow);
+  color: var(--bubble-other-ink);
 }
 
 .attachment-row.is-inline-media {
@@ -5732,7 +5875,10 @@ button.merged-forward-nested:focus-visible {
 }
 
 .emoji-placeholder {
-  min-width: 96px;
+  min-width: 120px;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 12.5px;
 }
 
 .media-placeholder {
@@ -5875,7 +6021,7 @@ button.merged-forward-nested:focus-visible {
 }
 
 .msg-media-card small {
-  color: var(--ink-soft);
+  color: var(--viewer-dock-muted);
 }
 
 /* 待定位的文件名可以很长（真机上最长的那个 200 字符），断在词里也要断，
@@ -5888,8 +6034,10 @@ button.merged-forward-nested:focus-visible {
 .msg-type-chip {
   width: fit-content;
   padding: 1px 10px;
+  border: 1px solid var(--stt-tag-border);
   border-radius: var(--radius-pill);
-  background: var(--rule-soft);
+  background: var(--stt-tag-bg);
+  color: var(--stt-tag-fg);
   font-size: 12px;
 }
 
@@ -6830,7 +6978,7 @@ button.merged-forward-nested:focus-visible {
 
   button.msg-reply {
     min-height: 44px;
-    padding: 10px 8px;
+    padding: 10px 12px;
   }
 
   .p07-grid {
@@ -6850,7 +6998,7 @@ button.merged-forward-nested:focus-visible {
 
   button.msg-reply {
     min-height: 44px;
-    padding: 10px 8px;
+    padding: 10px 12px;
   }
 
   .p07-grid,
@@ -6932,7 +7080,7 @@ button.merged-forward-nested:focus-visible {
 
   .transcript-scroll {
     padding: 12px 10px;
-    background: var(--surface);
+    background: var(--chat-canvas);
   }
 
   .transcript-virtual,
@@ -7881,17 +8029,18 @@ button.merged-forward-nested:focus-visible {
 }
 
 .settings-back {
-  display: grid;
+  display: inline-flex;
   width: 36px;
   height: 36px;
   flex: none;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 1px solid var(--rule);
   border-radius: 50%;
   background: var(--surface);
   color: var(--ink-soft);
   cursor: pointer;
-  font-size: 18px;
 }
 
 .settings-back:hover {
@@ -8005,9 +8154,11 @@ a.settings-row:hover {
 }
 
 .settings-row-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   color: var(--ink-faint);
-  font-size: 18px;
-  line-height: 1;
 }
 
 .settings-row-extra {
@@ -8253,6 +8404,9 @@ input[type="checkbox"].settings-switch:focus-visible {
 }
 
 .settings-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 6px 10px;
   border-radius: 9px;
   background: var(--surface-sunken);
@@ -8350,29 +8504,22 @@ input[type="checkbox"].settings-switch:focus-visible {
 }
 
 .settings-tip-button {
-  display: grid;
-  width: 20px;
-  height: 20px;
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  place-items: center;
-  border: 1px solid var(--rule);
+  align-items: center;
+  justify-content: center;
+  border: 0;
   border-radius: 50%;
-  background: var(--surface-pop);
+  background: transparent;
   color: var(--ink-faint);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-}
-
-.settings-tip-button.is-info {
-  font-family: Georgia, "Times New Roman", serif;
-  font-style: italic;
 }
 
 .settings-tip-button:hover,
 .settings-tip-button[aria-expanded="true"] {
-  border-color: var(--link);
+  background: var(--surface-sunken);
   color: var(--link);
 }
 
@@ -8413,7 +8560,7 @@ input[type="checkbox"].settings-switch:focus-visible {
   border-radius: 4px;
   background: rgb(255 255 255 / 0.12);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* 确认框：危险操作的风险只在这里讲（SettingsConfirm.vue）。 */
@@ -11051,45 +11198,82 @@ input[type="checkbox"].settings-switch:focus-visible {
   height: 54px;
 }
 
-/* A sticker whose image was never downloaded. The only thing the reader can
-   do about it is turn fetching on, so the placeholder IS the control. */
-.emoji-unlock {
+/* 未缓存或缺失的动画表情：以单层原生气泡承载单色图标与两行克制说明，
+   不使用卡通表情符号与双层虚线套框，自动继承各主题的对方/己方气泡对比度语义。 */
+.emoji-unlock,
+.emoji-unavailable {
   display: flex;
+  width: 100%;
+  min-height: 48px;
   align-items: center;
-  padding: 10px 14px 10px 10px;
-  border: 1px dashed var(--rule);
-  border-radius: var(--radius-card);
-  background: var(--surface-sunken);
-  cursor: pointer;
   gap: 10px;
+  padding: 10px 14px 10px 11px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: start;
+}
+
+.emoji-unlock {
+  cursor: pointer;
+  transition: background-color 140ms ease;
 }
 
 .emoji-unlock:hover,
 .emoji-unlock:focus-visible {
-  border-style: solid;
-  border-color: var(--accent, currentcolor);
+  background: var(--hover-tint);
 }
 
-.emoji-unlock-mark {
-  font-size: 22px;
-  line-height: 1;
+.emoji-unlock:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.emoji-status-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--radius-btn);
+  background: var(--bubble-play-bg);
+  color: var(--ink-soft);
+  place-items: center;
+  transition: color 140ms ease;
+}
+
+.emoji-unlock:hover .emoji-status-icon,
+.emoji-unlock:focus-visible .emoji-status-icon {
+  color: var(--accent-ink);
 }
 
 .emoji-unlock-copy {
   display: flex;
+  min-width: 0;
+  flex: 1;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .emoji-unlock-copy strong {
+  color: inherit;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.35;
 }
 
 .emoji-unlock-copy small {
-  color: var(--ink-faint);
+  color: var(--ink-soft);
   font-size: 12px;
+  line-height: 1.35;
+}
+
+.msg-bubble:not(.has-emoji-cue) .emoji-unlock,
+.msg-bubble:not(.has-emoji-cue) .emoji-unavailable {
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: var(--radius-btn);
 }
 
 .modal-backdrop {
@@ -11320,6 +11504,60 @@ input[type="checkbox"].settings-switch:focus-visible {
   padding-top: 9px;
   border-top: 1px solid var(--rule-soft);
   gap: 12px;
+}
+
+.file-card-actions--offline {
+  margin-top: 8px;
+  padding-top: 6px;
+}
+
+.file-card-offline-save,
+.msg-row.is-self .msg-bubble a.file-card-offline-save {
+  min-height: 32px;
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.file-card-offline-save:hover,
+.msg-row.is-self .msg-bubble a.file-card-offline-save:hover {
+  text-decoration: underline;
+}
+
+.file-card-package-path {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.file-card-package-path summary {
+  cursor: pointer;
+}
+
+.file-card-package-path code {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-faint);
+  overflow-wrap: anywhere;
+}
+
+.attachment-offline-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.msg-reply-note {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-faint);
+  font-size: 12px;
+}
+
+.msg-reply.is-static:has(.msg-reply-note) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .file-card-divider {
@@ -12058,15 +12296,6 @@ input[type="checkbox"].settings-switch:focus-visible {
   gap: 10px;
 }
 
-.file-preview-folder {
-  width: 22px;
-  height: 18px;
-  flex: none;
-  border: 1px solid var(--amber-border);
-  border-radius: 2px 4px 4px;
-  background: var(--amber-bg);
-}
-
 .file-preview-entry-name {
   overflow: hidden;
   min-width: 0;
@@ -12507,7 +12736,7 @@ html.is-swipe-back-locked body {
 .merged-forward-avatar { width: 38px; height: 38px; border-radius: 5px; object-fit: cover; }
 .merged-forward-avatar.is-fallback { display: grid; place-items: center; background: var(--safe-bg); color: var(--safe); }
 .merged-forward-item-body { min-width: 0; }
-.merged-forward-reply { margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--rule); color: var(--ink-faint); font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.merged-forward-reply { margin-top: 6px; padding: 5px 10px; border-left: 2px solid var(--rule); border-radius: 0 6px 6px 0; background: var(--reply-bg); color: var(--reply-ink); font-size: 12.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .forward-sticker-image { display: block; max-width: 120px; max-height: 120px; object-fit: contain; }
 .forward-sticker-status { display: flex; align-items: center; gap: 12px; color: var(--ink-faint); font-size: 13px; }
 .forward-sticker-status button { min-height: 44px; color: var(--safe); }
@@ -12566,8 +12795,11 @@ html.is-swipe-back-locked body {
 }
 
 .remote-settings-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   color: var(--ink-faint);
-  font-size: 24px;
 }
 
 .remote-settings-sign-out {
@@ -12612,7 +12844,6 @@ html.is-swipe-back-locked body {
   border-radius: var(--radius-btn);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 24px;
   cursor: pointer;
 }
 
@@ -12777,17 +13008,19 @@ html.is-swipe-back-locked body {
 }
 
 .app-lock-help {
-  width: 18px;
-  height: 18px;
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
   flex: none;
+  align-items: center;
+  justify-content: center;
   padding: 0;
-  border: 1px solid var(--rule);
+  border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--ink-faint);
   cursor: pointer;
-  font-size: 12px;
-  line-height: 16px;
+  vertical-align: middle;
 }
 
 .settings-list.app-lock-card > .app-lock-help-panel {
@@ -12853,8 +13086,11 @@ html.is-swipe-back-locked body {
 }
 
 .app-lock-chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
   color: var(--ink-faint);
-  font-size: 18px;
 }
 
 .settings-list.app-lock-card > .app-lock-method {
@@ -13079,8 +13315,6 @@ html.is-swipe-back-locked body {
 .app-lock-badge.is-error {
   background: var(--danger-bg);
   color: var(--danger);
-  font-size: 34px;
-  font-weight: 700;
 }
 
 .app-lock-badge.is-done {
@@ -13213,17 +13447,8 @@ html.is-swipe-back-locked body {
   font-size: 13px;
 }
 
-.app-unlock-error > span {
-  width: 16px;
-  height: 16px;
+.app-unlock-error > svg {
   flex: none;
-  border-radius: 50%;
-  background: var(--danger);
-  color: var(--on-danger);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
 }
 
 .app-unlock-links {
@@ -14953,6 +15178,7 @@ html.is-swipe-back-locked body {
   .file-card,
   .link-preview-card,
   .merged-forward-card,
+  .msg-media-card,
   .transfer-card {
     corner-shape: var(--stage-corner-shape);
   }

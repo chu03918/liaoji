@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowRight } from "@lucide/vue";
 import { useQuery, useQueryClient } from "@tanstack/vue-query";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 
@@ -376,7 +377,7 @@ const confirmPendingAction = async (): Promise<void> => {
               <span>聊册服务</span>
               <span class="status-badge is-neutral" data-testid="server-current-version">v{{ status.current_version }}</span>
               <template v-if="hasUpdate">
-                <span class="server-version-arrow" aria-hidden="true">→</span>
+                <ArrowRight class="server-version-arrow" :size="14" :stroke-width="1.8" aria-hidden="true" />
                 <span class="status-badge is-safe">v{{ status.available_version }}</span>
               </template>
               <SettingsTip

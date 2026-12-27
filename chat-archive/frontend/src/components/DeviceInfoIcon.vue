@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Monitor, Smartphone, Tablet } from "@lucide/vue";
+import { CircleHelp, Monitor, Smartphone, Tablet } from "@lucide/vue";
 
 defineProps<{ kind: "mobile" | "tablet" | "desktop" | "unknown"; sync?: boolean }>();
 </script>
@@ -13,15 +13,22 @@ defineProps<{ kind: "mobile" | "tablet" | "desktop" | "unknown"; sync?: boolean 
     <Smartphone
       v-if="kind === 'mobile'"
       :stroke-width="1.6"
+      aria-hidden="true"
     />
     <Tablet
       v-else-if="kind === 'tablet'"
       :stroke-width="1.6"
+      aria-hidden="true"
     />
     <Monitor
       v-else-if="kind === 'desktop'"
       :stroke-width="1.6"
+      aria-hidden="true"
     />
-    <span v-else>?</span>
+    <CircleHelp
+      v-else
+      :stroke-width="1.6"
+      aria-hidden="true"
+    />
   </span>
 </template>

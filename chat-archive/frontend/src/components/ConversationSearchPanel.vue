@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { Search, X } from "@lucide/vue";
 import { computed, defineAsyncComponent, nextTick, ref, toRef, watch } from "vue";
 
 import type { AttachmentSummary, SearchHit, SearchIndexStatus } from "@/api/archiveApi";
@@ -301,10 +302,12 @@ const loadForViewer = async (attachmentId: string): Promise<Blob> => {
         :aria-hidden="datePanelOpen || mediaViewerOpen ? 'true' : undefined"
         @submit.prevent="requestQuery(draft)"
       >
-        <span
+        <Search
           class="panel-search-icon"
+          :size="16"
+          :stroke-width="1.8"
           aria-hidden="true"
-        >⌕</span>
+        />
         <span
           v-if="category !== null"
           class="panel-filter-chip"
@@ -315,7 +318,7 @@ const loadForViewer = async (attachmentId: string): Promise<Blob> => {
             :aria-label="`移除${categoryLabel(category)}筛选`"
             @click="emit('update:category', null)"
           >
-            ×
+            <X :size="13" :stroke-width="2" aria-hidden="true" />
           </button>
         </span>
         <span
@@ -328,7 +331,7 @@ const loadForViewer = async (attachmentId: string): Promise<Blob> => {
             aria-label="移除日期筛选"
             @click="emit('apply-date', '')"
           >
-            ×
+            <X :size="13" :stroke-width="2" aria-hidden="true" />
           </button>
         </span>
         <input

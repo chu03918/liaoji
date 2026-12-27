@@ -34,6 +34,10 @@ FAVORITES_MIN_VERSION = 19
 FAVORITE_SLICE_ROWS = 100
 # 微信原生标签跨端只读同步（记录模型 v20，PSU-2.325，仅 self_hosted_sqlite）。
 TAGS_MIN_VERSION = 20
+# 跨设备规范收藏标识与去重合并（记录模型 v21，PSU-2.343，仅 self_hosted_sqlite）。
+# 仅当远端支持 >= 21（可将旧 fav_* 无损折叠到规范 fav_r_*）时切换发送规范 ID，
+# 避免新桌面端向未升级的 v19/v20 远端推送时额外制造重复副本。
+CANONICAL_FAVORITES_MIN_VERSION = 21
 
 # The two versions that changed the *upload* bytes, named rather than compared
 # against ``LOCAL_RECORD_MODEL_VERSION``. That shortcut held only while this

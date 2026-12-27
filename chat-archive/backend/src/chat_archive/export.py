@@ -441,7 +441,36 @@ class ExportService:
                     frozen.execute("CREATE TABLE snapshot.source_accounts AS SELECT id,display_name FROM source_accounts WHERE id=?", (scope.account_id,))
                     frozen.execute("CREATE TABLE snapshot.conversations AS SELECT id,source_account_id,display_name,is_group,conversation_uid FROM conversations WHERE source_account_id=? AND id IN (SELECT DISTINCT conversation_id FROM snapshot.messages)", (scope.account_id,))
                     frozen.execute("CREATE TABLE snapshot.contacts AS SELECT source_account_id,contact_uid,display_name,remark,is_unknown FROM contacts WHERE source_account_id=? AND contact_uid IN (SELECT DISTINCT sender_uid FROM snapshot.messages)", (scope.account_id,))
-                    frozen.execute("CREATE TABLE snapshot.attachments AS SELECT id,message_id,kind,cache_path,thumb_cache_path,cache_status,mime_type,file_name FROM attachments WHERE message_id IN (SELECT id FROM snapshot.messages)" + ("" if include_attachments else " AND 0"))
+                    att_cols = {
+                        str(r[1]) for r in frozen.execute("PRAGMA table_info(attachments)").fetchall()
+                    }
+                    dur_sel = "duration_ms" if "duration_ms" in att_cols else "NULL AS duration_ms"
+                    sha_sel = "sha256" if "sha256" in att_cols else "NULL AS sha256"
+                    frozen.execute(
+                        "CREATE TABLE snapshot.attachments AS "
+                        f"SELECT id,message_id,kind,cache_path,thumb_cache_path,cache_status,mime_type,file_name,{dur_sel},{sha_sel} "
+                        "FROM attachments WHERE message_id IN (SELECT id FROM snapshot.messages)"
+                        + ("" if include_attachments else " AND 0")
+                    )
+                    vt_cols = {
+                        str(r[1]) for r in frozen.execute("PRAGMA table_info(voice_transcripts)").fetchall()
+                    }
+                    if (
+                        include_attachments
+                        and "sha256" in att_cols
+                        and {"sha256", "text", "status", "engine", "confidence", "failure_code"}.issubset(vt_cols)
+                    ):
+                        frozen.execute(
+                            "CREATE TABLE snapshot.voice_transcripts AS "
+                            "SELECT sha256,text,status,engine,confidence,failure_code "
+                            "FROM voice_transcripts WHERE sha256 IN ("
+                            "SELECT DISTINCT sha256 FROM snapshot.attachments "
+                            "WHERE kind='audio' AND sha256 IS NOT NULL AND sha256<>''"
+                            ")"
+                        )
+                        frozen.execute(
+                            "CREATE INDEX snapshot.voice_transcripts_sha ON voice_transcripts(sha256)"
+                        )
                     frozen.execute("CREATE INDEX snapshot.messages_order ON messages(conversation_id,created_at,source_sequence,source_local_id,id)")
                     frozen.execute("CREATE INDEX snapshot.attachments_message ON attachments(message_id)")
                     frozen.execute("CREATE INDEX snapshot.messages_id ON messages(id)")
@@ -553,7 +582,7 @@ class ExportService:
             temp_dir / "manifest.json",
             {
                 "manifest_version": EXPORT_MANIFEST_SCHEMA_VERSION,
-                **({"artifact_profile": "offline-html.v2"} if export_format is ExportFormat.HTML else {}),
+                **({"artifact_profile": "offline-html.v3"} if export_format is ExportFormat.HTML else {}),
                 "app_version": self._app_version,
                 "export_id": export_id,
                 "created_at": int(time.time()),

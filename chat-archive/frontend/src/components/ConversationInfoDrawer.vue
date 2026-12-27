@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { Trash2, X } from "@lucide/vue";
+import { ChevronLeft, Trash2, X } from "@lucide/vue";
 import { computed, defineAsyncComponent, ref, toRef, watch } from "vue";
 
 import AvatarBadge from "@/components/AvatarBadge.vue";
@@ -140,14 +140,16 @@ const hasFooterActions = computed(() => hasWechatCleanup.value || props.localDel
           aria-label="返回会话"
           @click="emit('close')"
         >
-          <span
+          <ChevronLeft
             class="info-drawer-icon-mobile"
+            :size="20"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >←</span>
+          />
           <X
             class="info-drawer-icon-desktop"
             :size="18"
-            :stroke-width="2"
+            :stroke-width="1.8"
             aria-hidden="true"
           />
         </button>

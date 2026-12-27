@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
 import AppNotice from "@/components/ui/AppNotice.vue";
+import { ChevronLeft, ChevronRight } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -475,7 +476,11 @@ const disableTotp = async (): Promise<void> => {
             data-testid="remote-settings-back"
             @click="go(subpage !== null ? 'sync-backup' : null)"
           >
-            ‹
+            <ChevronLeft
+              :size="20"
+              :stroke-width="1.8"
+              aria-hidden="true"
+            />
           </button>
           <component :is="mobile ? 'h1' : 'h2'">
             {{ heading }}
@@ -558,7 +563,11 @@ const disableTotp = async (): Promise<void> => {
                 </span><span
                   class="remote-settings-chevron"
                   aria-hidden="true"
-                >›</span>
+                ><ChevronRight
+                  :size="18"
+                  :stroke-width="1.8"
+                  aria-hidden="true"
+                /></span>
               </button>
             </div>
             <AppAction
@@ -785,7 +794,11 @@ const disableTotp = async (): Promise<void> => {
                   data-feedback-mask="device-info"
                   @click="detail = { kind: 'session', item: session }"
                 >
-                  ›
+                  <ChevronRight
+                    :size="18"
+                    :stroke-width="1.8"
+                    aria-hidden="true"
+                  />
                 </button>
               </li>
             </ul>

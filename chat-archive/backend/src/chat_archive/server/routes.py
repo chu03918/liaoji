@@ -72,7 +72,9 @@ def schema_version_of(metadata_store: object) -> str:
 # 独立 /favorites 发布流与 /query/favorites 读端点，冻结 PostgreSQL 保持 1。
 # v20（PSU-2.325）= 微信原生标签跨端只读同步（联系人标签 + 收藏标签），
 # 扩展 RosterIdentity / FavoriteSyncInput 及会话/收藏标签筛选与计数，冻结 PostgreSQL 保持 1。
-RECORD_MODEL_VERSION = 20
+# v21（PSU-2.343）= 跨设备规范收藏标识（fav_r_* / account_key 加盐附件 blob）与远端同账号收藏
+# 逻辑去重/单调合并及启动存量自愈，冻结 PostgreSQL 保持 1。
+RECORD_MODEL_VERSION = 21
 
 
 def record_model_version_of(metadata_store: object) -> int:

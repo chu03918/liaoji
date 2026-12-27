@@ -51,7 +51,9 @@
   "private": true,
   "scripts": {
     "build": "pnpm build:remote",
+    "build:offline-reader": "vite build --config vite.offline-reader.config.ts",
     "build:remote": "vue-tsc -b && vite build --mode remote --outDir dist",
+    "check:offline-reader": "node scripts/check-offline-reader.mjs",
     "dev": "vite"
   },
   "type": "module"

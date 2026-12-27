@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
+import { ChevronRight } from "@lucide/vue";
 import { computed } from "vue";
 
 import type { AttachmentSummary } from "@/api/archiveApi";
@@ -20,6 +21,10 @@ const props = defineProps<{
   failureReason: string | null;
   canRetry: boolean;
   busy: boolean;
+  /** 离线 HTML 阅读器传入的相对文件路径（`附件/...`），直接走原生下载链接而不触发 fetch。 */
+  href?: string | null;
+  /** 离线 HTML 归档包内路径说明，用于可折叠的「包内位置」提示。 */
+  packagePath?: string | null;
 }>();
 
 const emit = defineEmits<{
@@ -31,7 +36,11 @@ const emit = defineEmits<{
 const visual = computed(() => fileVisualOf(props.attachment.file_name));
 const plan = computed(() => previewPlanOf(visual.value));
 const available = computed(() => props.attachment.content_available);
-const canPreview = computed(() => available.value && plan.value.mode !== "none");
+const offlineHref = computed(() => {
+  const value = props.href?.trim() ?? "";
+  return value === "" ? null : value;
+});
+const canPreview = computed(() => available.value && offlineHref.value === null && plan.value.mode !== "none");
 
 const fileName = computed(() => props.attachment.file_name ?? "未命名文件");
 const metaText = computed(() =>
@@ -56,7 +65,39 @@ const metaText = computed(() =>
     </div>
 
     <div
-      v-if="available"
+      v-if="available && offlineHref !== null"
+      class="file-card-actions file-card-actions--offline"
+    >
+      <AppAction
+        data-feedback-mask="file-name"
+        class="text-action file-card-offline-save"
+        :href="offlineHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        :download="fileName"
+      >
+        打开或另存
+      </AppAction>
+    </div>
+
+    <details
+      v-if="available && offlineHref !== null && packagePath"
+      class="file-card-package-path"
+    >
+      <summary class="file-card-package-summary">
+        <span>包内位置</span>
+        <ChevronRight
+          class="disclosure-chevron"
+          :size="14"
+          :stroke-width="1.8"
+          aria-hidden="true"
+        />
+      </summary>
+      <code>{{ packagePath }}</code>
+    </details>
+
+    <div
+      v-if="available && offlineHref === null"
       class="file-card-actions"
     >
       <AppAction
@@ -88,7 +129,7 @@ const metaText = computed(() =>
 
     <!-- 本机渲染不了：说清是格式的问题还是解析器的问题，别让用户猜。 -->
     <p
-      v-if="available && !canPreview"
+      v-if="available && offlineHref === null && !canPreview"
       class="file-card-note"
     >
       {{ plan.reason }}
@@ -114,3 +155,11 @@ const metaText = computed(() =>
     </div>
   </div>
 </template>
+
+<style scoped>
+.file-card-package-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+</style>

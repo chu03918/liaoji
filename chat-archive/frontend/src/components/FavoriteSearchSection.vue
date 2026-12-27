@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Bookmark } from "@lucide/vue";
+import { Bookmark, ChevronRight } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
@@ -204,7 +204,12 @@ const openFavorite = (id: string): void => {
         variant="quiet"
         :to="favoritesRoutePath"
       >
-        前往收藏页 ›
+        <span>前往收藏页</span>
+        <ChevronRight
+          :size="14"
+          :stroke-width="1.8"
+          aria-hidden="true"
+        />
       </AppAction>
     </header>
 

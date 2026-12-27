@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
-import { ExternalLink } from "@lucide/vue";
+import { ChevronRight, ExternalLink, X } from "@lucide/vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useArchiveApi } from "@/api/injection";
 
@@ -90,14 +90,19 @@ const open = async (): Promise<void> => {
         <AppAction
           v-if="needsPairing"
           to="/pairing"
-        >连接远程档案 ›</AppAction>
+        >
+          连接远程档案
+          <ChevronRight :size="14" :stroke-width="1.8" aria-hidden="true" />
+        </AppAction>
       </span>
       <button
         type="button"
         class="open-remote-dismiss"
         aria-label="关闭提示"
         @click="dismiss(true)"
-      >✕</button>
+      >
+        <X :size="16" :stroke-width="1.8" aria-hidden="true" />
+      </button>
     </span>
   </span>
 </template>

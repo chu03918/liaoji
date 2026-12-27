@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AppAction from "@/components/ui/AppAction.vue";
+import { ChevronRight } from "@lucide/vue";
 import { useQuery } from "@tanstack/vue-query";
 import { computed } from "vue";
 
@@ -305,10 +306,12 @@ const pillClass = (tone: Tone): string => (tone === "unknown" ? "settings-pill" 
               </template>
             </span>
           </span>
-          <span
+          <ChevronRight
             class="settings-row-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </button>
         <button
           v-if="showsBackup"
@@ -331,10 +334,12 @@ const pillClass = (tone: Tone): string => (tone === "unknown" ? "settings-pill" 
               >旧备份不会自动清理</span>
             </span>
           </span>
-          <span
+          <ChevronRight
             class="settings-row-chevron"
+            :size="16"
+            :stroke-width="1.8"
             aria-hidden="true"
-          >›</span>
+          />
         </button>
       </div>
     </section>
